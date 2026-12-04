@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="הרכב שלי">
+<meta name="theme-color" content="#ffd9d9">
+<title>הרכב שלי</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#fff6f6;--red:#d9434f;--redl:#ffd9d9;--green:#d8f3dc;--ink:#1f2430;--mut:#667085;--card:#fff;--line:#f0d6d6;--blue:#e3efff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text","Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;font-size:16px;overflow:hidden;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px 14px;background:var(--redl);position:relative;min-height:calc(env(safe-area-inset-top) + 56px)}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(#ffe6e6,#f7bcbc);display:flex;align-items:center;justify-content:center;font-size:23px;box-shadow:0 1px 3px #0002}
+header h1{font-size:19px;margin:0;font-weight:700;flex:1}
+#menuBtn{position:absolute;left:10px;bottom:8px;width:42px;height:40px;border:0;border-radius:12px;background:#fff;font-size:24px;line-height:1;color:var(--ink);box-shadow:0 1px 3px #0002;padding:0}
+#back{display:none;border:0;background:#fff;border-radius:12px;height:40px;padding:0 12px;font-size:15px;box-shadow:0 1px 3px #0002;color:var(--ink)}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 20px}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #00000012}
+.hero{background:linear-gradient(135deg,#fff,#ffecec);border:1px solid var(--line)}
+.plate{display:inline-flex;align-items:center;direction:ltr;background:#ffd400;border:2px solid #222;border-radius:8px;padding:2px 10px 2px 2px;font-weight:800;font-size:20px;letter-spacing:2px}
+.plate i{background:#1b4fbf;color:#fff;font-style:normal;font-size:10px;padding:5px 4px;border-radius:5px 0 0 5px;margin-right:8px;letter-spacing:0}
+.big{font-size:22px;font-weight:800;margin:10px 0 4px}
+.sub{color:var(--mut);font-size:14px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 1px 4px #00000012;min-height:96px}
+.tile b{display:block;font-size:13px;color:var(--mut);margin-bottom:4px;font-weight:600}
+.tile .v{font-size:17px;font-weight:700}
+.tile .s{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.35}
+.tile.ok{background:var(--green)}.tile.warn{background:#fff0c9}.tile.bad{background:var(--redl)}
+h2{font-size:17px;margin:4px 2px 8px}
+.pill{display:inline-block;background:#fff;color:#000;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;border:1px solid #0001;white-space:nowrap}
+.row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;margin-bottom:8px}
+.row.req{background:var(--redl)}.row.opt{background:var(--green)}.row.info{background:var(--blue)}
+.row .t{flex:1;font-size:15.5px;line-height:1.3}
+.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);flex:none}
+.q{flex:none;width:26px;height:26px;border-radius:50%;background:#cfe6ff;border:0;color:#124;font-weight:700;font-size:15px;padding:0}
+.bub{background:#fff;border-radius:12px;padding:10px 12px;margin:-2px 0 10px;font-size:14px;line-height:1.5;display:none;border:1px solid var(--line)}
+.bub.on{display:block}
+.banner{flex:none;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);background:var(--bg)}
+.btn{display:block;width:100%;border:0;border-radius:16px;background:var(--red);color:#fff;font-size:17px;font-weight:700;padding:14px;text-align:center;text-decoration:none}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.green{background:#2f9e5b}
+.btn.small{display:inline-block;width:auto;font-size:14px;padding:9px 14px;border-radius:12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+label{display:block;font-size:13.5px;color:var(--mut);margin:10px 2px 4px}
+input[type=text],input[type=date],input[type=tel],input[type=email],input[type=number],select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-family:inherit}
+textarea{min-height:80px}
+input[type=date]{direction:rtl;text-align:right;min-height:46px}
+.lnk{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:15px}
+.lnk span.a{color:var(--red);font-weight:700}
+details{background:#fff;border-radius:14px;margin-bottom:8px;border:1px solid var(--line)}
+summary{padding:12px 14px;font-weight:600;font-size:15.5px;list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"▾";float:left;color:var(--mut)}
+details[open] summary:after{content:"▴"}
+details .in{padding:0 14px 12px;font-size:14.5px;line-height:1.55}
+details ul{margin:6px 0;padding-right:20px}
+#veil{position:fixed;inset:0;background:#0006;display:none;z-index:20}
+#veil.on{display:block}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:84%;max-width:340px;background:#fff;z-index:30;transform:translateX(-105%);transition:transform .22s;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);overflow-y:auto;border-radius:0 22px 22px 0}
+#drawer.on{transform:none}
+.dh{background:var(--redl);padding:16px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px}
+.mi{display:flex;align-items:center;gap:12px;padding:14px 18px;font-size:16.5px;border:0;background:none;width:100%;text-align:right;color:var(--ink);text-decoration:none;border-bottom:1px solid #f6e8e8;font-family:inherit}
+.mi .e{font-size:22px;width:28px;text-align:center}
+.mi small{display:block;color:var(--mut);font-size:12.5px}
+.mbanner{margin:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ffe3e3,#ffd0d0);padding:14px;display:flex;gap:12px;align-items:center;border:0;text-align:right;font-family:inherit;color:var(--ink);font-size:17px;font-weight:700}
+.mbanner small{display:block;font-weight:500;font-size:12.5px;color:#5b4040;margin-top:2px}
+.cubes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cube{background:#fff;border-radius:18px;padding:14px 10px;text-align:center;border:0;box-shadow:0 1px 4px #00000012;position:relative;font-family:inherit;color:var(--ink);min-height:118px}
+.cube .e{font-size:34px;display:block}.cube b{display:block;font-size:15px;margin-top:6px}.cube small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.cube.done{background:var(--green)}
+.cube .ck{position:absolute;top:6px;left:8px;font-size:16px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.thumbs div{position:relative}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:3px;left:3px;background:#000a;color:#fff;border:0;border-radius:50%;width:24px;height:24px;font-size:13px;padding:0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f4e6e6;font-size:15px}
+.kv span:first-child{color:var(--mut)}.kv span:last-child{font-weight:600;text-align:left}
+.note{background:#fff3cd;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin:8px 0}
+.note.bl{background:var(--blue)}
+.tel{display:inline-block;background:var(--red);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;text-decoration:none;margin:4px 0 0 6px;font-size:16px}
+.stp{counter-reset:s;list-style:none;padding:0;margin:0}
+.stp li{counter-increment:s;display:flex;gap:10px;margin:8px 0;font-size:15px;line-height:1.45}
+.stp li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--redl);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:50;display:none;max-width:90%}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-left:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="back" onclick="goBack()">→ חזרה</button>
+    <div class="logo" id="hlogo">🚗</div>
+    <h1 id="title">הרכב שלי</h1>
+    <button id="menuBtn" aria-label="תפריט" onclick="openMenu()">☰</button>
+  </header>
+  <main id="main">
+
+  <!-- HOME -->
+  <section class="screen on" id="s-home"></section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="s-settings">
+    <div class="card">
+      <div class="sub">הפרטים נשמרים רק בטלפון שלך (בדפדפן). שום דבר לא נשלח לשרת שלנו. אין צורך בתעודת זהות ואין התחברות.</div>
+      <label>כינוי לרכב (לא חובה)</label><input type="text" id="f-name" placeholder="למשל: האוטו של המשפחה">
+      <label>מספר רכב</label><input type="tel" id="f-plate" inputmode="numeric" maxlength="9" placeholder="7 או 8 ספרות">
+      <div class="btns" style="margin-top:10px"><button class="btn small" id="loadBtn" onclick="loadFromRegistry()">טען פרטים ממאגר משרד התחבורה</button></div>
+      <div class="note bl" style="margin-top:10px">הטעינה פונה ישירות מהטלפון שלך לאתר הנתונים הפתוחים של המדינה (data.gov.il) ושולחת לשם את מספר הרכב בלבד. המאגר כולל רכבים פרטיים ומסחריים קלים פעילים משנת 1996. הנתונים מתעדכנים אצלם אחת ליום ולכן אפשר להזין ידנית ולתקן.</div>
+      <div id="loadMsg"></div>
+      <label>תוקף רישיון הרכב (עד תאריך)</label><input type="date" id="f-expiry">
+      <label>תאריך הטסט האחרון</label><input type="date" id="f-lasttest">
+      <label>תאריך עלייה ראשונה לכביש (לחישוב פטור מטסט)</label><input type="date" id="f-firstreg">
+      <label>סוג שימוש</label>
+      <select id="f-usage"><option value="private">רכב פרטי</option><option value="rental">רכב להשכרה או ליסינג</option></select>
+      <label>תוקף ביטוח חובה (עד תאריך)</label><input type="date" id="f-ins">
+      <label>חברת הביטוח (לא חובה)</label><input type="text" id="f-insco" placeholder="שם חברה">
+      <label>הטלפון שלך (יופיע בדוח התאונה)</label><input type="tel" id="f-phone" placeholder="05X-XXXXXXX">
+      <label>שם מלא (יופיע בדוח התאונה)</label><input type="text" id="f-owner">
+    </div>
+    <button class="btn" onclick="saveSettings()">שמירה</button>
+    <button class="btn sec" style="margin-top:10px" onclick="wipe()">מחיקת כל הנתונים מהטלפון</button>
+  </section>
+
+  <!-- ACCIDENT -->
+  <section class="screen" id="s-accident">
+    <div class="card"><div class="sub">עוברים על הקוביות לפי הסדר. אפשר לחזור בכל שלב. כל החומר נשמר רק בטלפון שלך.</div></div>
+    <div class="cubes" id="cubes"></div>
+    <button class="btn" style="margin-top:12px" onclick="show('a-report')">📑 הפקת דוח אירוע PDF</button>
+  </section>
+
+  <section class="screen" id="a-safety">
+    <div class="card"><h2>קודם כל בטיחות</h2>
+      <ol class="stp"><li>עצרו בצד, הדליקו אורות מצוקה, כבו מנוע.</li><li>אם יש פצועים או סכנה, התקשרו מיד.</li><li>לבשו אפוד זוהר ורק אז צאו מהרכב, אם בטוח לצאת.</li><li>הציבו משולש אזהרה במרחק מתאים מאחורי הרכב.</li><li>אל תודו באשמה ואל תחתמו על דבר שלא הבנתם.</li></ol>
+      <div style="margin-top:10px"><a class="tel" href="tel:100">משטרה 100</a><a class="tel" href="tel:101">מד"א 101</a><a class="tel" href="tel:102">כבאות 102</a><a class="tel" href="tel:110">משטרה 110</a></div>
+      <div class="sub" style="margin-top:8px">110 הוא מוקד המשטרה לתאונה ללא סכנה מיידית, לפי אתר המשטרה ב-gov.il.</div>
+    </div>
+    <button class="btn" onclick="markDone('safety');show('s-accident')">קראתי, ממשיכים</button>
+  </section>
+
+  <section class="screen" id="a-photos">
+    <div class="card"><h2>צילום תמונות</h2>
+      <div class="sub">מומלץ לצלם:</div>
+      <ul class="sub" style="padding-right:20px;margin:6px 0"><li>תמונה רחבה של הזירה ומיקום הרכבים</li><li>לוחיות הרישוי של כל הרכבים</li><li>הנזק מקרוב ומרחוק</li><li>שלטים, רמזורים וסימוני כביש</li><li>רישיון הנהיגה ותעודת הביטוח של הצד השני</li></ul>
+      <input type="file" id="phIn" accept="image/*" capture="environment" multiple style="display:none" onchange="addImgs(this,'photos')">
+      <button class="btn" onclick="document.getElementById('phIn').click()">📸 צלם תמונה</button>
+      <input type="file" id="phIn2" accept="image/*" multiple style="display:none" onchange="addImgs(this,'photos')">
+      <button class="btn sec" style="margin-top:8px" onclick="document.getElementById('phIn2').click()">בחירה מהגלריה</button>
+      <div class="thumbs" id="th-photos"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="a-docs">
+    <div class="card"><h2>סריקת מסמכים ל-PDF</h2>
+      <div class="sub">מצלמים כל מסמך (רישיון נהיגה, רישיון רכב, תעודת ביטוח חובה, פרטי הצד השני). האפליקציה מייפה את התמונה ומאחדת הכול לקובץ PDF אחד.</div>
+      <label>איזה מסמך?</label>
+      <select id="docLabel"><option>רישיון נהיגה שלי</option><option>רישיון רכב שלי</option><option>תעודת ביטוח חובה שלי</option><option>רישיון נהיגה של הצד השני</option><option>רישיון רכב של הצד השני</option><option>תעודת ביטוח של הצד השני</option><option>אחר</option></select>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="docBW" checked style="width:20px;height:20px"> שיפור קריאות (שחור לבן)</label>
+      <input type="file" id="dcIn" accept="image/*" capture="environment" style="display:none" onchange="addImgs(this,'docs')">
+      <button class="btn" style="margin-top:10px" onclick="document.getElementById('dcIn').click()">📄 סרוק מסמך</button>
+      <div class="thumbs" id="th-docs"></div>
+      <button class="btn green" style="margin-top:12px" onclick="makeDocsPdf()">הפוך ל-PDF ושמור</button>
+    </div>
+    <div class="note bl">הסריקה היא צילום משופר, לא סריקה מקצועית. צלמו ישר, באור טוב ובלי צל.</div>
+  </section>
+
+  <section class="screen" id="a-details">
+    <div class="card"><h2>פרטי האירוע והמעורבים</h2>
+      <label>תאריך ושעה</label><input type="text" id="d-when">
+      <label>מיקום (כתובת או כביש וקילומטר)</label><input type="text" id="d-where">
+      <button class="btn sec small" style="margin-top:8px" onclick="getLoc()">📍 קבל מיקום נוכחי</button>
+      <label>תיאור קצר של מה שקרה</label><textarea id="d-desc"></textarea>
+      <label>היו פצועים?</label><select id="d-inj"><option>לא</option><option>כן</option><option>לא יודע</option></select>
+      <h2 style="margin-top:16px">הצד השני</h2>
+      <label>שם הנהג</label><input type="text" id="d-on">
+      <label>טלפון</label><input type="tel" id="d-op">
+      <label>מספר רכב</label><input type="tel" id="d-ol">
+      <label>דגם הרכב</label><input type="text" id="d-om">
+      <label>חברת ביטוח ומספר פוליסה</label><input type="text" id="d-oi">
+      <h2 style="margin-top:16px">עדים</h2>
+      <label>שם וטלפון</label><textarea id="d-wit"></textarea>
+      <h2 style="margin-top:16px">משטרה</h2>
+      <label>מספר אירוע או שם השוטר (אם יש)</label><input type="text" id="d-pol">
+    </div>
+    <button class="btn" onclick="saveDetails()">שמירה</button>
+  </section>
+
+  <section class="screen" id="a-submit">
+    <div class="card"><h2>הגשה לחברת הביטוח</h2>
+      <div class="sub">האפליקציה לא יכולה לשלוח לחברת הביטוח בעצמה. היא מכינה את הקבצים ופותחת את השיתוף או המייל בטלפון שלך, ואתה שולח.</div>
+      <ol class="stp" style="margin-top:10px"><li>הפקת דוח אירוע PDF (הכפתור למטה).</li><li>שמירת PDF המסמכים מהקובייה "סריקת מסמכים".</li><li>שליחה למייל של חברת הביטוח שלך עם שני הקבצים.</li></ol>
+      <label>מייל הביטוח (לא חובה)</label><input type="email" id="i-mail" placeholder="claims@...">
+      <button class="btn" style="margin-top:12px" onclick="shareReport()">📨 שיתוף הדוח (מייל, וואטסאפ ועוד)</button>
+      <button class="btn sec" style="margin-top:8px" onclick="shareDocs()">שיתוף PDF המסמכים</button>
+    </div>
+    <div class="card"><h2>דיווח למשטרה</h2>
+      <div class="sub">בתאונה קלה (בלי נפגעים, או נפגעים ששוחררו מבית חולים תוך 24 שעות) אפשר לדווח באתר המשטרה ולקבל אישור משטרתי למייל. לפי האתר, האישור נדרש לתביעה מחברת ביטוח. ההגשה בהזדהות לאומית.</div>
+      <a class="btn sec" style="margin-top:10px" target="_blank" rel="noopener" href="https://www.gov.il/he/service/traffic-accident-notice">דיווח למשטרה באתר gov.il ↗</a>
+    </div>
+  </section>
+
+  <section class="screen" id="a-report">
+    <div class="card"><h2>דוח אירוע</h2>
+      <div class="sub">הדוח מרכז: פרטי הרכב והאירוע, הצד השני, עדים, תמונות והמסמכים שסרקת, בקובץ PDF אחד.</div>
+      <div id="repSum" class="sub" style="margin-top:8px"></div>
+      <button class="btn" style="margin-top:12px" id="repBtn" onclick="makeReport(true)">הפקה ושמירה</button>
+      <button class="btn sec" style="margin-top:8px" onclick="shareReport()">שיתוף</button>
+    </div>
+    <button class="btn sec" onclick="clearAccident()">מחיקת נתוני התאונה מהטלפון</button>
+  </section>
+
+  <!-- CAR CHECK -->
+  <section class="screen" id="s-check">
+    <div class="card"><h2>חיפוש לפי מספר רכב</h2>
+      <input type="tel" id="c-plate" inputmode="numeric" maxlength="9" placeholder="מספר רכב">
+      <button class="btn" style="margin-top:10px" id="cBtn" onclick="doCheck()">חפש</button>
+      <div class="sub" style="margin-top:8px">הנתונים מגיעים ישירות ממאגרי משרד התחבורה באתר data.gov.il. מספר הרכב נשלח אליהם בלבד.</div>
+      <div id="cRes"></div>
+    </div>
+    <div class="card" style="background:var(--redl)"><h2>עיקולים ומשכונות</h2>
+      <div class="sub" style="color:var(--ink)">מידע על עיקולים ושעבודים אינו חלק מהמידע הפתוח, ולכן אי אפשר לבדוק אותו מהאפליקציה. אל תסיקו מהחיפוש למעלה שאין עיקול או שעבוד. כך בודקים:</div>
+      <ol class="stp" style="margin-top:8px"><li>מבקשים מהמוכר לראות את רישיון הרכב ולוודא שהוא רשום כבעלים.</li><li>המוכר יכול לראות את פרטי הרכב, כולל עיקולים ושעבודים, באזור האישי הממשלתי שלו.</li><li>בודקים משכון ברשם המשכונות (בקישור למטה).</li><li>אם יש שעבוד, מבקשים אישור סילוק בכתב לפני התשלום והעברת הבעלות.</li></ol>
+      <a class="lnk" style="margin-top:10px" target="_blank" rel="noopener" href="https://www.gov.il/he/service/pawn_perusal"><span>עיון בשעבודים ומשכונות (רשות התאגידים)</span><span class="a">↗</span></a>
+      <a class="lnk" target="_blank" rel="noopener" href="https://www.gov.il/he/service/ownership-vehicles-transfer"><span>העברת בעלות ופרטי רכב באזור האישי</span><span class="a">↗</span></a>
+      <a class="lnk" target="_blank" rel="noopener" href="https://www.gov.il/he/service/recall-vehicle"><span>בירור ריקול על הרכב</span><span class="a">↗</span></a>
+      <a class="lnk" target="_blank" rel="noopener" href="https://www.gov.il/he/service/vehicle-ownership-report"><span>דוח בעלות על כלי רכב (לבעל הרכב)</span><span class="a">↗</span></a>
+    </div>
+    <h2>איך בודקים רכב בעין</h2>
+    <div id="visual"></div>
+  </section>
+
+  <!-- TEST/FEES -->
+  <section class="screen" id="s-fees">
+    <h2>אגרה וטסט: קישורים רשמיים</h2>
+    <a class="lnk" target="_blank" rel="noopener" href="https://www.gov.il/he/service/car_licence_renewal"><span>חידוש רישיון רכב ותשלום אגרה</span><span class="a">↗</span></a>
+    <a class="lnk" target="_blank" rel="noopener" href="https://www.gov.il/BlobFolder/policy/car_fees_2026/he/%D7%93%D7%A3%20%D7%90%D7%92%D7%A8%D7%95%D7%AA%20%2001.04.2026.pdf"><span>לוח אגרות רכב 2026 (PDF)</span><span class="a">↗</span></a>
+    <a class="lnk" target="_blank" rel="noopener" href="https://www.gov.il/he/Departments/DynamicCollectors/licensing-institutes"><span>מכוני רישוי מורשים לטסט</span><span class="a">↗</span></a>
+    <a class="lnk" target="_blank" rel="noopener" href="https://www.gov.il/he/service/recall-vehicle"><span>בירור ריקול (חוסם חידוש רישיון)</span><span class="a">↗</span></a>
+    <a class="lnk" target="_blank" rel="noopener" href="https://www.gov.il/he/service/car_licence_renewal"><span>הנחה או החזר אגרה (בתחתית דף החידוש)</span><span class="a">↗</span></a>
+    <div class="note bl">גובה האגרה תלוי בקבוצת המחיר של הדגם ובשנת הייצור. הסכום שמופיע במערכת התשלומים הממשלתית הוא הקובע, לא הסכום בדואר.</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="screen" id="s-about">
+    <div class="card"><h2>על האפליקציה ופרטיות</h2>
+      <div class="sub" style="line-height:1.6">
+      <p>כל הפרטים, התמונות והמסמכים נשמרים בדפדפן של הטלפון שלך בלבד. אין שרת של האפליקציה ואין התחברות.</p>
+      <p>שני מקרים שבהם יש פנייה החוצה: טעינה או חיפוש לפי מספר רכב (נשלח ל-data.gov.il, אתר המדינה), וקישורים שפותחים אתרי gov.il.</p>
+      <p>סאפרי עשוי למחוק נתוני אתר שלא נעשה בהם שימוש זמן ארוך. הוספה למסך הבית מצמצמת זאת. את דוח התאונה כדאי לשמור כקובץ ולשלוח לעצמך.</p>
+      <p>האפליקציה היא כלי עזר ואינה גוף ממשלתי. המידע על חידוש רישיון נלקח מאתר משרד התחבורה ב-gov.il, והקובע תמיד הוא המערכת הממשלתית.</p>
+      </div></div>
+  </section>
+
+  </main>
+  <div class="banner" id="homeBanner"><a class="btn" id="payBtn" target="_blank" rel="noopener" href="https://www.gov.il/he/service/car_licence_renewal">לחידוש הרישיון באתר הממשלתי ↗</a></div>
+</div>
+<div id="veil" onclick="closeMenu()"></div>
+<nav id="drawer">
+  <div class="dh"><div class="logo">🚗</div><div>הרכב שלי</div></div>
+  <button class="mbanner" onclick="go('s-check')"><span style="font-size:34px">🔍</span><span>בדיקת רכב<small>הדרכה לבדיקה בעין, היסטוריה לפי מספר רכב, עיקולים ומשכונות</small></span></button>
+  <button class="mi" onclick="go('s-home')"><span class="e">🏠</span>מסך ראשי</button>
+  <button class="mi" onclick="go('s-settings')"><span class="e">⚙️</span>הגדרות והזנת פרטים</button>
+  <button class="mi" onclick="go('s-accident')"><span class="e">🆘</span><span>ממשק תאונה<small>צילום, סריקה, הגשה והפקת דוח</small></span></button>
+  <a class="mi" target="_blank" rel="noopener" href="https://www.gov.il/he/service/ownership-vehicles-transfer"><span class="e">🔁</span><span>העברת בעלות<small>נפתח באתר הממשלתי ↗</small></span></a>
+  <button class="mi" onclick="go('s-fees')"><span class="e">🧾</span><span>אגרה, טסט ומכוני רישוי</span></button>
+  <button class="mi" onclick="go('s-about')"><span class="e">ℹ️</span>על האפליקציה ופרטיות</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var KEY='carapp_v1';
+var S=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2800)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- navigation ---------- */
+var TITLES={'s-home':'הרכב שלי','s-settings':'הגדרות','s-accident':'ממשק תאונה','a-safety':'בטיחות','a-photos':'צילום תמונות','a-docs':'סריקת מסמכים','a-details':'פרטי האירוע','a-submit':'הגשה לביטוח','a-report':'דוח אירוע','s-check':'בדיקת רכב','s-fees':'אגרה וטסט','s-about':'על האפליקציה'};
+var PARENT={'a-safety':'s-accident','a-photos':'s-accident','a-docs':'s-accident','a-details':'s-accident','a-submit':'s-accident','a-report':'s-accident','s-accident':'s-home','s-settings':'s-home','s-check':'s-home','s-fees':'s-home','s-about':'s-home'};
+var cur='s-home';
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+  $(id).classList.add('on');cur=id;
+  $('title').textContent=TITLES[id]||'הרכב שלי';
+  $('back').style.display=id==='s-home'?'none':'block';
+  $('hlogo').style.display=id==='s-home'?'flex':'none';
+  $('homeBanner').style.display=id==='s-home'?'block':'none';
+  $('main').scrollTop=0;
+  if(id==='s-home')renderHome();
+  if(id==='s-settings')fillSettings();
+  if(id==='s-accident')renderCubes();
+  if(id==='a-photos')renderThumbs('photos');
+  if(id==='a-docs')renderThumbs('docs');
+  if(id==='a-details')fillDetails();
+  if(id==='a-report')repSummary();
+  if(id==='s-check'&&!$('visual').innerHTML)renderVisual();
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+}
+function goBack(){show(PARENT[cur]||'s-home')}
+function openMenu(){$('drawer').classList.add('on');$('veil').classList.add('on')}
+function closeMenu(){$('drawer').classList.remove('on');$('veil').classList.remove('on')}
+function go(id){closeMenu();show(id)}
+
+/* ---------- dates ---------- */
+function pd(s){if(!s)return null;var p=s.split('-');if(p.length<3)return null;return new Date(+p[0],+p[1]-1,+p[2],12)}
+function fd(d){if(!d)return'';return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}
+function today(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate(),12)}
+function dd(a,b){return Math.round((a-b)/864e5)}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function addYears(d,n){var x=new Date(d);x.setFullYear(x.getFullYear()+n);return x}
+function dayW(n){return n===1?'יום':n+' ימים'}
+
+/* ---------- home ---------- */
+function plateHtml(p){return p?'<span class="plate"><i>IL</i>'+esc(fmtPlate(p))+'</span>':''}
+function fmtPlate(p){p=String(p).replace(/\D/g,'');if(p.length===7)return p.slice(0,2)+'-'+p.slice(2,5)+'-'+p.slice(5);if(p.length===8)return p.slice(0,3)+'-'+p.slice(3,5)+'-'+p.slice(5);return p}
+function calc(){
+  var exp=pd(S.expiry);if(!exp)return null;
+  var t=today(),left=dd(exp,t),open=addDays(exp,-60),toOpen=dd(open,t);
+  var first=pd(S.firstReg),test={need:null,txt:'',sub:''};
+  if(S.usage==='rental'){test={need:true,txt:'כל שנתיים',sub:'רכב השכרה או ליסינג, לפי אתר משרד התחבורה. רכב חדש פטור בשנתיים הראשונות.'}}
+  else if(first){var ex3=addYears(first,3);
+    if(ex3>exp){test={need:false,txt:'כנראה פטור',sub:'רכב חדש בשלוש השנים הראשונות פטור מטסט אבל לא מאגרה. המערכת הממשלתית קובעת.'}}
+    else test={need:true,txt:'נדרש טסט',sub:'רכב פרטי עובר טסט כל שנה.'}}
+  else test={need:null,txt:'לא ידוע',sub:'הזן תאריך עלייה לכביש בהגדרות לחישוב פטור.'};
+  var age15=first&&addYears(first,15)<=exp;
+  return {exp:exp,left:left,open:open,toOpen:toOpen,test:test,age15:age15};
+}
+function renderHome(){
+  var c=calc(),h='';
+  var name=S.name||'הרכב שלי';
+  if(!c){
+    h+='<div class="card hero"><div class="big">ברוך הבא 👋</div><div class="sub">כדי לראות כאן מתי לחדש את הרישיון, אם צריך טסט ומה הצעדים, מזינים את פרטי הרכב פעם אחת. אפשר גם לטעון אותם אוטומטית לפי מספר הרכב.</div><button class="btn" style="margin-top:12px" onclick="show(\'s-settings\')">הזנת פרטי הרכב</button></div>';
+    h+=staticInfo();$('s-home').innerHTML=h;setPay(null);return;
+  }
+  var st,cls;
+  if(c.left<0){st='הרישיון פג לפני '+dayW(-c.left)+'. אסור לנהוג ברכב.';cls='bad'}
+  else if(c.toOpen>0){st='עוד '+dayW(c.left)+' לפקיעת הרישיון. התשלום נפתח בעוד '+dayW(c.toOpen)+'.';cls='ok'}
+  else {st='אפשר לשלם עכשיו. נשארו '+dayW(c.left)+' לפקיעת הרישיון.';cls=c.left<=14?'bad':'warn'}
+  h+='<div class="card hero"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+esc(name)+'</b>'+plateHtml(S.plate)+'</div>'+(S.model?'<div class="sub" style="margin-top:4px">'+esc(S.model)+'</div>':'')+'<div class="big">'+st+'</div><div class="sub">תוקף הרישיון עד '+fd(c.exp)+'</div></div>';
+  h+='<div class="grid">';
+  h+='<div class="tile '+(c.toOpen<=0&&c.left>=0?'warn':'')+'"><b>חלון חידוש</b><div class="v">'+fd(c.open)+'</div><div class="s">עד '+fd(c.exp)+'. אפשר לשלם עד 60 יום לפני הפקיעה.</div></div>';
+  h+='<div class="tile '+(c.test.need===true?'warn':c.test.need===false?'ok':'')+'"><b>טסט</b><div class="v">'+c.test.txt+'</div><div class="s">'+c.test.sub+(S.lastTest?' טסט אחרון: '+fd(pd(S.lastTest))+'.':'')+'</div></div>';
+  h+='<div class="tile"><b>אגרת רישוי</b><div class="v">לפי קבוצת מחיר</div><div class="s">הסכום המדויק במערכת הממשלתית. <a href="#" onclick="go(\'s-fees\');return false" style="color:var(--red)">ללוח האגרות</a></div></div>';
+  var ins=pd(S.ins),ic='',iv='לא הוזן',is='הזן בהגדרות';
+  if(ins){var il=dd(ins,today());iv=fd(ins);if(il<0){ic='bad';is='פג לפני '+dayW(-il)}else if(il<=30){ic='warn';is='עוד '+dayW(il)+'. נדרש בתוקף לתשלום האגרה ולטסט.'}else{ic='ok';is='בתוקף, עוד '+dayW(il)}}
+  h+='<div class="tile '+ic+'"><b>ביטוח חובה</b><div class="v">'+iv+'</div><div class="s">'+is+'</div></div>';
+  h+='</div>';
+  /* checklist */
+  var ck=(S.ck||{})[S.expiry]||{};
+  var items=[
+    ['ins','req','ביטוח חובה בתוקף','מבלי ביטוח חובה בתוקף אי אפשר לנהוג. ודא שהוא בתוקף גם אחרי תאריך החידוש.'],
+    ['rec','req','בדיקה שאין ריקול פתוח','לפי משרד התחבורה, אי ביצוע תיקון ריקול בטיחותי עלול למנוע חידוש רישיון והעברת בעלות. הבדיקה לפי יצרן ודגם באתר הממשלתי.'],
+    ['fee','req','תשלום אגרת רישוי','אפשר לשלם עד 60 יום לפני הפקיעה, באזור האישי, באתר משרד התחבורה, ב-Apple Pay או Google Pay, בטלפון *5678 או בדואר. אפשר עד 12 תשלומים. חובה לשלם לפני הטסט.']
+  ];
+  if(c.test.need!==false)items.push(['brk',c.age15?'req':'opt','בדיקת בלמים במוסך מורשה (רכב בן 15+)','לרכב שמלאו לו 15 שנים נדרשת בדיקת תקינות בלמים במוסך מורשה, והאישור מצורף לפני הטסט.']);
+  if(c.test.need!==false)items.push(['tst',c.test.need===true?'req':'opt','טסט במכון רישוי','אחרי תשלום האגרה. בטסט מקבלים חותמת על רישיון הרכב. אם נכשלים, מתקנים וחוזרים (טסט חוזר בתשלום).']);
+  items.push(['lic','opt','לשמור את הרישיון המחודש','הרישיון המשולם מופיע באזור האישי הממשלתי ונשלח למייל. הרישיון המודפס הוא רישיון רשמי.']);
+  h+='<h2>רשימת בדיקה לחידוש</h2>';
+  items.forEach(function(it){
+    h+='<div class="row '+it[1]+'"><input type="checkbox" '+(ck[it[0]]?'checked':'')+' onchange="tick(\''+it[0]+'\',this.checked)"><div class="t">'+it[2]+' <span class="pill">'+(it[1]==='req'?'נדרש':'אם רלוונטי')+'</span></div><button class="q" onclick="bub(\'b-'+it[0]+'\')">?</button></div><div class="bub" id="b-'+it[0]+'">'+it[3]+'</div>';
+  });
+  h+=staticInfo();
+  $('s-home').innerHTML=h;
+  setPay(c);
+}
+function setPay(c){
+  var b=$('payBtn');
+  b.textContent=(c&&c.toOpen>0&&c.left>=0)?'פתיחת החידוש באתר הממשלתי ↗':'לתשלום האגרה באתר הממשלתי ↗';
+}
+function staticInfo(){
+  return '<h2 style="margin-top:6px">מקרים מיוחדים</h2>'+
+  sp('הרישיון כבר פג','<ul><li>אסור לנהוג ברכב עם רישיון שפג.</li><li>יש לשלם אגרה ולהזמין גרר או מוביל למכון הרישוי לטסט.</li><li>אפשר לבקש הארכת תוקף ל-48 שעות.</li><li>כארבעה חודשים אחרי הפקיעה אפשר לחדש במרכז לגביית קנסות.</li></ul>')+
+  sp('רכב חדש (עד 3 שנים)','פטור מטסט אבל לא מאגרת רישוי. רכב השכרה או ליסינג חדש פטור בשנתיים הראשונות.')+
+  sp('רכב בן 15 שנים ומעלה','נדרשת גם בדיקת בלמים במוסך מורשה לפני הטסט. לרכב מיושן נדרש חידוש כל חצי שנה, לפי אתר משרד התחבורה.')+
+  sp('ריקול פתוח','אי אפשר לחדש רישיון או להעביר בעלות כשיש חסימה בגלל ריקול שלא תוקן. הבדיקה באתר הממשלתי.')+
+  sp('הנחה או החזר אגרה','יש מקרים שבהם מגיעה הנחה או החזר. הפרטים בדף החידוש הרשמי.')+
+  sp('בעל הרכב נפטר','חידוש מותנה בהגעת היורשים למשרד הרישוי בתור מראש (GoVisit), עם צו ירושה או קיום צוואה, תשלום אגרה וטסט.')+
+  '<h2>קישורים רשמיים (gov.il)</h2>'+
+  lk('חידוש רישיון רכב','https://www.gov.il/he/service/car_licence_renewal')+
+  lk('העברת בעלות','https://www.gov.il/he/service/ownership-vehicles-transfer')+
+  lk('מכוני רישוי מורשים','https://www.gov.il/he/Departments/DynamicCollectors/licensing-institutes')+
+  lk('בירור ריקול','https://www.gov.il/he/service/recall-vehicle');
+}
+function sp(t,b){return '<details><summary>'+t+'</summary><div class="in">'+b+'</div></details>'}
+function lk(t,u){return '<a class="lnk" target="_blank" rel="noopener" href="'+u+'"><span>'+t+'</span><span class="a">↗</span></a>'}
+function bub(id){$(id).classList.toggle('on')}
+function tick(k,v){S.ck=S.ck||{};S.ck[S.expiry]=S.ck[S.expiry]||{};S.ck[S.expiry][k]=v;save()}
+
+/* ---------- settings ---------- */
+function fillSettings(){
+  $('f-name').value=S.name||'';$('f-plate').value=S.plate||'';$('f-expiry').value=S.expiry||'';$('f-lasttest').value=S.lastTest||'';$('f-firstreg').value=S.firstReg||'';$('f-usage').value=S.usage||'private';$('f-ins').value=S.ins||'';$('f-insco').value=S.insco||'';$('f-phone').value=S.phone||'';$('f-owner').value=S.owner||'';$('loadMsg').innerHTML='';
+}
+function saveSettings(){
+  S.name=$('f-name').value.trim();S.plate=$('f-plate').value.replace(/\D/g,'');S.expiry=$('f-expiry').value;S.lastTest=$('f-lasttest').value;S.firstReg=$('f-firstreg').value;S.usage=$('f-usage').value;S.ins=$('f-ins').value;S.insco=$('f-insco').value.trim();S.phone=$('f-phone').value.trim();S.owner=$('f-owner').value.trim();
+  save();toast('נשמר');show('s-home');
+}
+function wipe(){if(confirm('למחוק את כל הנתונים מהטלפון? כולל פרטי הרכב ונתוני התאונה.')){localStorage.removeItem(KEY);S={};idbClear();fillSettings();toast('נמחק');show('s-home')}}
+
+/* ---------- registry (data.gov.il) ---------- */
+var API='https://data.gov.il/api/3/action/datastore_search';
+var RES={act:'053cea08-09bc-40ec-8f7a-156f0677aff3',h1:'56063a99-8a3e-4ff4-912e-5966c0279bad',h2:'bb2355dc-9ec7-4f06-9c3f-3344672171da',inact:'f6efe89a-fb3d-43a4-bb61-9bf12a9b9099',can1:'851ecab1-0622-4dbe-a6c7-f950cf82abf9',can2:'4e6b9724-4c1e-43f0-909a-154d4cc4e046',can3:'ec8cbc34-72e1-4b69-9c48-22821ba0bd6c'};
+function q1(res,plate){
+  var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},15000);
+  var url=API+'?resource_id='+res+'&limit=20&filters='+encodeURIComponent(JSON.stringify({mispar_rechev:Number(plate)}));
+  return fetch(url,{signal:ctl.signal}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){if(!j.success)throw new Error('api');return j.result.records||[]});
+}
+function lookup(plate){
+  var keys=['act','h1','h2','inact','can1','can2','can3'];
+  return Promise.all(keys.map(function(k){return q1(RES[k],plate)})).then(function(rs){var o={};keys.forEach(function(k,i){o[k]=rs[i]});return o});
+}
+function okPlate(p){p=String(p).replace(/\D/g,'');return p.length>=5&&p.length<=8}
+function ymFix(s){ /* "2021-8" -> 2021-08-01 */
+  if(!s)return'';var m=String(s).match(/^(\d{4})-(\d{1,2})/);if(!m)return'';return m[1]+'-'+('0'+m[2]).slice(-2)+'-01';
+}
+function loadFromRegistry(){
+  var p=$('f-plate').value.replace(/\D/g,'');
+  if(!okPlate(p)){$('loadMsg').innerHTML='<div class="note">הזן מספר רכב תקין.</div>';return}
+  var b=$('loadBtn');b.disabled=true;b.innerHTML='טוען<span class="spin"></span>';
+  lookup(p).then(function(o){
+    var a=o.act[0],h=o.h1[0];
+    if(!a){$('loadMsg').innerHTML='<div class="note">הרכב לא נמצא ברשימת הרכבים הפעילים (פרטיים ומסחריים קלים משנת 1996). אפשר להזין ידנית.</div>';return}
+    if(a.tokef_dt)$('f-expiry').value=a.tokef_dt.slice(0,10);
+    if(a.mivchan_acharon_dt)$('f-lasttest').value=a.mivchan_acharon_dt.slice(0,10);
+    var fr=h&&h.rishum_rishon_dt?h.rishum_rishon_dt.slice(0,10):ymFix(a.moed_aliya_lakvish);
+    if(fr)$('f-firstreg').value=fr;
+    S._model=[a.tozeret_nm,a.kinuy_mishari||a.degem_nm,a.shnat_yitzur].filter(Boolean).join(' ');
+    if(/השכר|ליסינג|החכר/.test(a.baalut||''))$('f-usage').value='rental';
+    $('loadMsg').innerHTML='<div class="note bl">נטען מהמאגר: '+esc(S._model)+'. תוקף רישיון '+esc(a.tokef_dt||'')+'. בדוק שהתאריכים נכונים ולחץ שמירה. תאריך העלייה לכביש עשוי להיות משוער (חודש).</div>';
+  }).catch(function(e){
+    $('loadMsg').innerHTML='<div class="note">לא הצלחתי להגיע למאגר (אין חיבור או שהאתר לא זמין). אפשר להזין ידנית ולנסות שוב אחר כך.</div>';
+  }).then(function(){b.disabled=false;b.textContent='טען פרטים ממאגר משרד התחבורה'});
+}
+var _sv=saveSettings;
+saveSettings=function(){S.model=S._model||S.model||'';_sv()};
+
+/* ---------- car check ---------- */
+function kv(a,b){return b?'<div class="kv"><span>'+a+'</span><span>'+esc(b)+'</span></div>':''}
+function doCheck(){
+  var p=$('c-plate').value.replace(/\D/g,'');
+  if(!okPlate(p)){$('cRes').innerHTML='<div class="note">הזן מספר רכב תקין.</div>';return}
+  var b=$('cBtn');b.disabled=true;b.innerHTML='מחפש<span class="spin"></span>';$('cRes').innerHTML='';
+  lookup(p).then(function(o){
+    var a=o.act[0],h=o.h1[0],c=o.can1[0]||o.can2[0]||o.can3[0],n=o.inact[0],html='';
+    if(a){
+      html+='<div style="margin:12px 0 4px">'+plateHtml(p)+'</div><div class="note bl" style="background:var(--green)">הרכב נמצא ברשימת הרכבים הפעילים.</div>';
+      html+=kv('יצרן',a.tozeret_nm)+kv('דגם',[a.kinuy_mishari,a.degem_nm].filter(Boolean).join(' · '))+kv('רמת גימור',a.ramat_gimur)+kv('שנת ייצור',a.shnat_yitzur)+kv('סוג דלק',a.sug_delek_nm)+kv('צבע',a.tzeva_rechev)+kv('סוג בעלות נוכחי',a.baalut)+kv('עלה לכביש',String(a.moed_aliya_lakvish||'').replace(/^(\d{4})-(\d{1,2})$/,function(m,y,mo){return ('0'+mo).slice(-2)+'/'+y}))+kv('תוקף רישיון',a.tokef_dt?fd(pd(a.tokef_dt.slice(0,10))):'')+kv('טסט אחרון',a.mivchan_acharon_dt?fd(pd(a.mivchan_acharon_dt.slice(0,10))):'')+kv('מספר שלדה',a.misgeret);
+      if(a.tokef_dt&&pd(a.tokef_dt.slice(0,10))<today())html+='<div class="note">תוקף הרישיון שבמאגר כבר עבר.</div>';
+      if(h){
+        html+='<h2 style="margin-top:14px">היסטוריה</h2>';
+        html+=kv('קילומטראז\' בטסט האחרון',h.kilometer_test_aharon!=null?Number(h.kilometer_test_aharon).toLocaleString('he-IL'):'')+kv('עלייה ראשונה לכביש',h.rishum_rishon_dt?fd(pd(h.rishum_rishon_dt.slice(0,10))):'')+kv('מקור יבוא',h.mkoriut_nm);
+        var fl=[];if(h.shinui_mivne_ind)fl.push('שינוי מבנה');if(h.shnui_zeva_ind)fl.push('שינוי צבע');if(h.shinui_zmig_ind)fl.push('שינוי צמיגים');
+        html+=kv('סימוני שינוי במאגר',fl.length?fl.join(', '):'אין סימון');
+      }
+      var ow=(o.h2||[]).slice().sort(function(x,y){return x.baalut_dt-y.baalut_dt});
+      if(ow.length){html+='<h2 style="margin-top:14px">בעלויות ('+ow.length+')</h2>';ow.forEach(function(r,i){var s=String(r.baalut_dt);html+=kv((i+1)+'. מ-'+s.slice(4)+'/'+s.slice(0,4),r.baalut)});html+='<div class="sub">המאגר מציג בעלויות מ-2017 לרכבים פרטיים. מספר הבעלויות והסוג בלבד, בלי שמות.</div>'}
+      else if(h)html+='<div class="sub" style="margin-top:8px">אין במאגר פירוט בעלויות לרכב זה.</div>';
+    } else if(c){
+      html+='<div class="note" style="background:var(--redl)">הרכב נמצא במאגר רכבים שירדו מהכביש בסטטוס ביטול סופי. ביטול: '+esc(c.bitul_dt||'')+'.</div>'+kv('יצרן',c.tozeret_nm)+kv('דגם',c.kinuy_mishari||c.degem_nm)+kv('שנת ייצור',c.shnat_yitzur)+kv('מספר שלדה',c.misgeret);
+    } else if(n){
+      html+='<div class="note">הרכב נמצא ברשימת רכבים לא פעילים (רישיון שפג ליותר מ-13 חודשים).</div>'+kv('יצרן',n.tozeret_nm)+kv('דגם',n.kinuy_mishari||n.degem_nm)+kv('שנת ייצור',n.shnat_yitzur)+kv('תוקף אחרון',n.tokef_dt)+kv('טסט אחרון',n.mivchan_acharon_dt);
+    } else html+='<div class="note">לא נמצא רכב עם מספר זה בשלושת המאגרים (פעילים, לא פעילים, ביטול סופי). המאגרים מכסים רכב פרטי ומסחרי קל משנת 1996. ייתכן שמדובר ברכב אחר (אופנוע, משאית) או במספר שגוי.</div>';
+    html+='<div class="note bl" style="margin-top:10px">ההיסטוריה כאן חלקית: אין בה תאונות, עיקולים או משכונות. מומלץ לבדוק גם במכון בדיקה עצמאי.</div>';
+    $('cRes').innerHTML=html;
+  }).catch(function(){
+    $('cRes').innerHTML='<div class="note">לא הצלחתי להגיע לנתוני משרד התחבורה (אין חיבור או שהאתר לא זמין). נסה שוב מאוחר יותר.</div>';
+  }).then(function(){b.disabled=false;b.textContent='חפש'});
+}
+function renderVisual(){
+  var g=[
+    ['מבחוץ',['מרווחים לא אחידים בין הפחחים או דלתות שלא נסגרות חלק (סימן לתיקון תאונה)','גוון צבע שונה בין חלקים, גלים בפח, כתמי ריסוס על גומיות','חלודה בתחתית הדלתות, בקשתות הגלגלים ובסף','שמשות: סדקים ושברים. פנסים: חלקים תואמים בלי מים בפנים','צמיגים: עומק סוליה, שחיקה לא אחידה ושנת ייצור (קוד DOT בן 4 ספרות)']],
+    ['מתחת למכסה המנוע',['מפלס שמן וצבעו (שמן שחור מאוד או חלבי הוא סימן רע)','נוזל קירור, נוזל בלמים: מפלס וצבע','נזילות או כתמי שמן סביב המנוע','רצועות וצינורות סדוקים, סימני חלודה במצבר','מנוע קר: להתניע בעצמך ולהקשיב לרעשים וקשקושים']],
+    ['פנים הרכב',['ריח עובש או רטיבות בשטיחים (סימן לנזקי מים)','נורות אזהרה: כולן נדלקות ונכבות בהתנעה','בלאי של הגה, הילוכים ודוושות מול הקילומטראז\'','מזגן, חלונות, מנעולים, חגורות, כריות אוויר','תקינות מד הקילומטרים מול המסמכים']],
+    ['תחתית ובלמים',['נזילות מתחת לרכב','בלאי בדיסקים ובדוושת בלם','בלאי בבולמי זעזועים: לנענע פינה ולראות שמתייצב מהר']],
+    ['מסמכים',['שם המוכר זהה לבעלים הרשום ברישיון','מספר שלדה ומספר רכב ברכב זהים לרישיון','הערת שעבוד ברישיון (מדובר בעיקול או שעבוד, ראו למעלה)','טסט בתוקף וחשבוניות טיפולים','בדיקת ריקול באתר הממשלתי']],
+    ['נסיעת מבחן',['לפחות 20 דקות, בכביש עירוני ובין-עירוני','בלימה חזקה בכביש ריק: הרכב ישר ולא רועד','הגה ישר ללא משיכה לצד, בלי רעשים בפניות','הילוכים עוברים חלק']]
+  ];
+  var h='';
+  g.forEach(function(x){h+='<details><summary>'+x[0]+'</summary><div class="in"><ul>'+x[1].map(function(i){return '<li>'+i+'</li>'}).join('')+'</ul></div></details>'});
+  h+='<div class="note bl">לפני קנייה מומלץ בדיקה במכון בדיקה עצמאי. הרשימה לעיון כללי ואינה תחליף לבדיקה מקצועית.</div>';
+  $('visual').innerHTML=h;
+}
+
+/* ---------- IndexedDB ---------- */
+var _db=null;
+function db(){
+  if(_db)return _db;
+  _db=new Promise(function(res,rej){var r=indexedDB.open('carapp',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});
+  return _db;
+}
+function idbGet(k){return db().then(function(d){return new Promise(function(res,rej){var q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbSet(k,v){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+function idbClear(){return db().then(function(d){var t=d.transaction('kv','readwrite');t.objectStore('kv').clear()}).catch(function(){})}
+
+/* ---------- accident ---------- */
+var CUBES=[['safety','🛟','בטיחות','קודם כל'],['photos','📸','צילום תמונות','זירה, נזק, לוחיות'],['details','📝','פרטי האירוע','הצד השני ועדים'],['docs','📄','סריקת מסמכים','הופך ל-PDF'],['submit','📨','הגשה לביטוח','שיתוף ומשטרה']];
+function renderCubes(){
+  Promise.all([idbGet('photos'),idbGet('docs')]).then(function(r){
+    var d=S.acc||{},done={safety:d.safety,photos:(r[0]||[]).length>0,details:!!(d.when||d.desc),docs:(r[1]||[]).length>0,submit:d.shared};
+    $('cubes').innerHTML=CUBES.map(function(c){return '<button class="cube '+(done[c[0]]?'done':'')+'" onclick="show(\'a-'+c[0]+'\')">'+(done[c[0]]?'<span class="ck">✅</span>':'')+'<span class="e">'+c[1]+'</span><b>'+c[2]+'</b><small>'+c[3]+'</small></button>'}).join('');
+  });
+}
+function markDone(k){S.acc=S.acc||{};S.acc[k]=true;save()}
+function fillDetails(){
+  var d=S.acc||{};
+  var now=new Date();
+  $('d-when').value=d.when||(fd(now)+' '+('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2));
+  $('d-where').value=d.where||'';$('d-desc').value=d.desc||'';$('d-inj').value=d.inj||'לא';$('d-on').value=d.on||'';$('d-op').value=d.op||'';$('d-ol').value=d.ol||'';$('d-om').value=d.om||'';$('d-oi').value=d.oi||'';$('d-wit').value=d.wit||'';$('d-pol').value=d.pol||'';
+}
+function saveDetails(){
+  S.acc=S.acc||{};var d=S.acc;
+  d.when=$('d-when').value;d.where=$('d-where').value;d.desc=$('d-desc').value;d.inj=$('d-inj').value;d.on=$('d-on').value;d.op=$('d-op').value;d.ol=$('d-ol').value;d.om=$('d-om').value;d.oi=$('d-oi').value;d.wit=$('d-wit').value;d.pol=$('d-pol').value;
+  save();toast('נשמר');show('s-accident');
+}
+function getLoc(){
+  if(!navigator.geolocation){toast('אין גישה למיקום');return}
+  toast('מחפש מיקום...');
+  navigator.geolocation.getCurrentPosition(function(p){
+    var la=p.coords.latitude.toFixed(5),lo=p.coords.longitude.toFixed(5);
+    var v=$('d-where').value;$('d-where').value=(v?v+' | ':'')+'קואורדינטות '+la+', '+lo+' (https://maps.google.com/?q='+la+','+lo+')';
+  },function(){toast('לא התקבל מיקום. בדוק הרשאות')},{enableHighAccuracy:true,timeout:15000});
+}
+/* images */
+function fileToJpeg(file,maxw,bw){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      var s=Math.min(1,maxw/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
+      var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');
+      if(bw)x.filter='grayscale(1) contrast(1.35) brightness(1.08)';
+      x.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);
+      c.toBlob(function(b){res({blob:b,w:w,h:h})},'image/jpeg',0.82);
+    };
+    im.onerror=function(){rej(new Error('img'))};im.src=url;
+  });
+}
+function addImgs(inp,kind){
+  var files=Array.prototype.slice.call(inp.files);inp.value='';
+  if(!files.length)return;
+  var label=kind==='docs'?$('docLabel').value:'',bw=kind==='docs'&&$('docBW').checked;
+  idbGet(kind).then(function(arr){
+    arr=arr||[];
+    return files.reduce(function(p,f){return p.then(function(){return fileToJpeg(f,kind==='docs'?1800:1600,bw).then(function(r){arr.push({id:Date.now()+Math.random(),blob:r.blob,w:r.w,h:r.h,label:label,ts:Date.now()})})})},Promise.resolve()).then(function(){return idbSet(kind,arr)});
+  }).then(function(){renderThumbs(kind);toast('נוסף')}).catch(function(){toast('לא הצלחתי לשמור את התמונה')});
+}
+var _urls=[];
+function renderThumbs(kind){
+  idbGet(kind).then(function(arr){
+    arr=arr||[];_urls.forEach(function(u){URL.revokeObjectURL(u)});_urls=[];
+    $('th-'+kind).innerHTML=arr.map(function(a,i){var u=URL.createObjectURL(a.blob);_urls.push(u);return '<div><img src="'+u+'" alt="">'+'<button onclick="delImg(\''+kind+'\','+i+')">✕</button>'+(a.label?'<span class="pill" style="position:absolute;bottom:3px;right:3px;font-size:10px">'+esc(a.label.replace('רישיון ','').replace('תעודת ',''))+'</span>':'')+'</div>'}).join('');
+  });
+}
+function delImg(kind,i){idbGet(kind).then(function(arr){arr.splice(i,1);return idbSet(kind,arr)}).then(function(){renderThumbs(kind)})}
+function clearAccident(){if(confirm('למחוק את התמונות, המסמכים והפרטים של התאונה מהטלפון?')){delete S.acc;save();Promise.all([idbSet('photos',[]),idbSet('docs',[])]).then(function(){toast('נמחק');show('s-accident')})}}
+
+/* ---------- PDF ---------- */
+function blobToU8(b){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(new Uint8Array(r.result))};r.readAsArrayBuffer(b)})}
+function strU8(s){var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
+function buildPdf(pages){ /* pages: [{u8,w,h}] full-page JPEGs; each page sized to A4 with image contained */
+  var parts=[],offs=[],len=0,n=0;
+  function push(u){parts.push(u);len+=u.length}
+  function obj(s){offs[++n]=len;push(strU8(n+' 0 obj\n'+s+'\nendobj\n'));return n}
+  push(strU8('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'));
+  var kids=[],pageObjs=[];
+  /* reserve: 1 catalog, 2 pages; then per page: img, content, page */
+  n=2;offs[1]=0;offs[2]=0;
+  var body=[];
+  pages.forEach(function(p,i){
+    var W=595,H=842,s=Math.min(W/p.w,H/p.h),w=p.w*s,h=p.h*s,x=(W-w)/2,y=(H-h)/2;
+    var imgId=n+1,ctId=n+2,pgId=n+3;
+    offs[++n]=len;push(strU8(imgId+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.u8.length+' >>\nstream\n'));push(p.u8);push(strU8('\nendstream\nendobj\n'));
+    var cs='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+x.toFixed(2)+' '+y.toFixed(2)+' cm /Im0 Do Q';
+    offs[++n]=len;push(strU8(ctId+' 0 obj\n<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream\nendobj\n'));
+    offs[++n]=len;push(strU8(pgId+' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im0 '+imgId+' 0 R >> >> /Contents '+ctId+' 0 R >>\nendobj\n'));
+    kids.push(pgId+' 0 R');
+  });
+  offs[1]=len;push(strU8('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n'));
+  offs[2]=len;push(strU8('2 0 obj\n<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>\nendobj\n'));
+  var xr=len,x='xref\n0 '+(n+1)+'\n0000000000 65535 f \n';
+  for(var i=1;i<=n;i++)x+=('0000000000'+offs[i]).slice(-10)+' 00000 n \n';
+  x+='trailer\n<< /Size '+(n+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+  push(strU8(x));
+  return new Blob(parts,{type:'application/pdf'});
+}
+function canvasToU8(c){return new Promise(function(res){c.toBlob(function(b){blobToU8(b).then(function(u){res({u8:u,w:c.width,h:c.height})})},'image/jpeg',0.85)})}
+function imgFromBlob(b){return new Promise(function(res,rej){var u=URL.createObjectURL(b),i=new Image();i.onload=function(){res({im:i,u:u})};i.onerror=rej;i.src=u})}
+function savePdf(blob,name){
+  var f=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){return navigator.share({files:[f],title:name}).catch(function(e){if(e&&e.name==='AbortError')return;dl(blob,name)})}
+  dl(blob,name);return Promise.resolve();
+}
+function dl(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)}
+function makeDocsPdf(){
+  idbGet('docs').then(function(arr){
+    arr=arr||[];if(!arr.length){toast('אין מסמכים. סרוק קודם');return}
+    return Promise.all(arr.map(function(a){return blobToU8(a.blob).then(function(u){return{u8:u,w:a.w,h:a.h}})})).then(function(pg){
+      var pdf=buildPdf(pg);S.docPdf=true;save();return savePdf(pdf,'מסמכים-לתאונה.pdf');
+    });
+  });
+}
+/* wrap text on canvas (RTL) */
+function wrap(x,text,maxw){
+  var out=[];String(text).split('\n').forEach(function(par){
+    var words=par.split(' '),line='';
+    words.forEach(function(w){var t=line?line+' '+w:w;if(x.measureText(t).width>maxw&&line){out.push(line);line=w}else line=t});
+    out.push(line);
+  });return out;
+}
+var REPORT=null;
+function makeReport(doSave){
+  var d=S.acc||{},W=1240,H=1754,M=90;
+  return Promise.all([idbGet('photos'),idbGet('docs')]).then(function(r){
+    var photos=r[0]||[],docs=r[1]||[],pages=[];
+    function newPage(){var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.direction='rtl';x.textAlign='right';x.fillStyle='#111';return{c:c,x:x,y:M}}
+    var pg=newPage();pages.push(pg);
+    function T(t,size,bold,col){var x=pg.x;x.font=(bold?'bold ':'')+size+'px -apple-system,Arial,"Noto Sans Hebrew",sans-serif';x.fillStyle=col||'#111';wrap(x,t,W-2*M).forEach(function(l){if(pg.y>H-M){pg=newPage();pages.push(pg);x=pg.x;x.font=(bold?'bold ':'')+size+'px -apple-system,Arial,"Noto Sans Hebrew",sans-serif';x.fillStyle=col||'#111'}pg.y+=size*1.35;x.fillText(l,W-M,pg.y)});pg.y+=size*0.35}
+    function KV(a,b){if(!b)return;T(a+': '+b,30,false)}
+    pg.x.fillStyle='#ffd9d9';pg.x.fillRect(0,0,W,150);pg.x.fillStyle='#111';
+    pg.y=40;T('דוח אירוע תאונה',54,true);pg.y=170;
+    T('הופק בתאריך '+fd(new Date())+'. הדוח נוצר באפליקציה מהנתונים שהוזנו, ואינו מסמך רשמי.',24,false,'#555');pg.y+=10;
+    T('פרטי האירוע',38,true);KV('תאריך ושעה',d.when);KV('מיקום',d.where);KV('תיאור',d.desc);KV('נפגעים',d.inj);KV('אירוע משטרה או שוטר',d.pol);pg.y+=14;
+    T('הרכב שלי',38,true);KV('שם הנהג',S.owner);KV('טלפון',S.phone);KV('מספר רכב',S.plate?fmtPlate(S.plate):'');KV('דגם',S.model);KV('חברת ביטוח',S.insco);KV('תוקף ביטוח חובה',S.ins?fd(pd(S.ins)):'');KV('תוקף רישיון רכב',S.expiry?fd(pd(S.expiry)):'');pg.y+=14;
+    T('הצד השני',38,true);KV('שם הנהג',d.on);KV('טלפון',d.op);KV('מספר רכב',d.ol);KV('דגם',d.om);KV('ביטוח ופוליסה',d.oi);pg.y+=14;
+    if(d.wit){T('עדים',38,true);T(d.wit,30,false);pg.y+=10}
+    T('צורפו: '+photos.length+' תמונות, '+docs.length+' מסמכים סרוקים.',28,false,'#555');
+    /* photos grid */
+    var chain=Promise.resolve();
+    var per=6,cw=(W-2*M-30)/2,ch=(H-2*M-120-40)/3;
+    for(var i=0;i<photos.length;i++)(function(i){chain=chain.then(function(){
+      if(i%per===0){pg=newPage();pages.push(pg);pg.y=M;T('תמונות מהאירוע',38,true);pg.y+=10;pg.gy=pg.y}
+      return imgFromBlob(photos[i].blob).then(function(o){
+        var k=i%per,col=k%2,row=Math.floor(k/2),x0=W-M-cw-(col*(cw+30)),y0=pg.gy+row*(ch+20);
+        var s=Math.min(cw/o.im.width,ch/o.im.height),w=o.im.width*s,h=o.im.height*s;
+        pg.x.drawImage(o.im,x0+(cw-w)/2,y0+(ch-h)/2,w,h);URL.revokeObjectURL(o.u);
+      });
+    })})(i);
+    for(var j=0;j<docs.length;j++)(function(j){chain=chain.then(function(){
+      pg=newPage();pages.push(pg);pg.y=M;T('מסמך '+(j+1)+': '+(docs[j].label||''),34,true);
+      return imgFromBlob(docs[j].blob).then(function(o){
+        var aw=W-2*M,ah=H-pg.y-M,s=Math.min(aw/o.im.width,ah/o.im.height),w=o.im.width*s,h=o.im.height*s;
+        pg.x.drawImage(o.im,(W-w)/2,pg.y+10,w,h);URL.revokeObjectURL(o.u);
+      });
+    })})(j);
+    return chain.then(function(){return Promise.all(pages.map(function(p){return canvasToU8(p.c)}))}).then(function(pp){REPORT=buildPdf(pp);return REPORT});
+  });
+}
+function repSummary(){
+  Promise.all([idbGet('photos'),idbGet('docs')]).then(function(r){
+    var d=S.acc||{};$('repSum').innerHTML='תמונות: '+(r[0]||[]).length+' · מסמכים סרוקים: '+(r[1]||[]).length+' · פרטי אירוע: '+((d.when||d.desc)?'הוזנו':'חסרים');
+  });
+}
+function reportAction(btn){
+  var b=$('repBtn');b.disabled=true;b.innerHTML='מפיק<span class="spin"></span>';
+  return makeReport().then(function(pdf){return savePdf(pdf,'דוח-תאונה.pdf')}).catch(function(){toast('נכשלה הפקת הדוח')}).then(function(){b.disabled=false;b.textContent='הפקה ושמירה'});
+}
+window.makeReport0=makeReport;
+function shareReport(){
+  S.acc=S.acc||{};S.acc.shared=true;save();
+  makeReport().then(function(pdf){
+    var f=new File([pdf],'דוח-תאונה.pdf',{type:'application/pdf'});
+    var mail=$('i-mail')?$('i-mail').value.trim():'';
+    if(navigator.canShare&&navigator.canShare({files:[f]})){return navigator.share({files:[f],title:'דוח תאונה',text:'מצורף דוח אירוע תאונה.'}).catch(function(e){if(!e||e.name!=='AbortError')dl(pdf,'דוח-תאונה.pdf')})}
+    dl(pdf,'דוח-תאונה.pdf');
+    if(mail)location.href='mailto:'+mail+'?subject='+encodeURIComponent('דיווח על תאונה')+'&body='+encodeURIComponent('מצורף דוח אירוע. יש לצרף את הקובץ שנשמר.');
+    else toast('הקובץ נשמר. צרף אותו להודעה');
+  });
+}
+function shareDocs(){
+  idbGet('docs').then(function(arr){
+    arr=arr||[];if(!arr.length){toast('אין מסמכים סרוקים. עבור לקובייה סריקת מסמכים');return}
+    makeDocsPdf();
+  });
+}
+/* override report button to use share/save */
+document.addEventListener('DOMContentLoaded',function(){$('repBtn').onclick=reportAction});
+
+/* ---------- init ---------- */
+(function(){
+  var h=(location.hash||'').slice(1);
+  show(TITLES[h]?h:'s-home');
+})();
+</script>
+</body>
+</html>
