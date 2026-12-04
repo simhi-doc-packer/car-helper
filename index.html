@@ -107,6 +107,7 @@ details ul{margin:6px 0;padding-right:20px}
 .ms{border:0;border-radius:16px;background:#fff;box-shadow:0 1px 4px #00000012;padding:12px 4px;font-family:inherit;color:var(--ink);text-align:center;min-height:92px}
 .ms b{display:block;font-size:28px;line-height:1.1}.ms span{display:block;font-size:12.5px;color:var(--mut)}.ms small{display:block;margin-top:4px;font-size:13px;font-weight:700}
 .ms.ok{background:var(--green)}.ms.past{background:#fff;opacity:.85;border:1.5px dashed #e3b5b5}.ms.warn{background:#fff0c9}.ms.now{outline:2.5px solid #e0a800}
+.ms small.rm{font-size:11px;font-weight:600;margin-top:2px;color:#7a4a00}
 .ms em{display:block;font-style:normal;font-size:11.5px;color:#7a4a00;margin-top:3px;line-height:1.2}
 .cst{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
 </style>
@@ -125,7 +126,6 @@ details ul{margin:6px 0;padding-right:20px}
   <section class="screen on" id="s-home"></section>
   <section class="screen" id="s-veh"></section>
   <section class="screen" id="s-svc"></section>
-  <section class="screen" id="s-rem"></section>
   <section class="screen" id="s-svm"></section>
 
   <!-- SETTINGS -->
@@ -278,7 +278,7 @@ details ul{margin:6px 0;padding-right:20px}
   <section class="screen" id="s-about">
     <div class="card"><h2>על האפליקציה ופרטיות</h2>
       <div class="sub" style="line-height:1.6">
-      <p><b>תזכורות:</b> דפדפן באייפון לא מפעיל התראות ברקע בלי שרת, ואין לאפליקציה שרת. ההתראות בתוך האפליקציה מופיעות רק כשפותחים אותה. התראה ברקע אפשרית רק דרך אירועי יומן עם התראה, שמייצאים מלשונית התזכורות.</p>
+      <p><b>תזכורות:</b> דפדפן באייפון לא מפעיל התראות ברקע בלי שרת, ואין לאפליקציה שרת. ההתראות בתוך האפליקציה מופיעות רק כשפותחים אותה. התראה ברקע אפשרית רק דרך אירועי יומן עם התראה, שמייצאים ממסך מעקב הטיפולים (ייבוא חד פעמי, לא מסתנכרן).</p>
       <p><b>טיפולים:</b> רשימות הטיפול לפי ציוני דרך של 15,000 ק"מ הן הנחיה כללית לפי סוג דלק, לא לוח הטיפולים של היצרן לדגם שלך.</p>
       <p>כל הפרטים, התמונות והמסמכים נשמרים בדפדפן של הטלפון שלך בלבד. אין שרת של האפליקציה ואין התחברות.</p>
       <p>שני מקרים שבהם יש פנייה החוצה: טעינה או חיפוש לפי מספר רכב (נשלח ל-data.gov.il, אתר המדינה), וקישורים שפותחים אתרי gov.il.</p>
@@ -299,7 +299,6 @@ details ul{margin:6px 0;padding-right:20px}
     <div class="sub" id="mvname" style="padding:10px 18px 2px;font-weight:700;color:var(--ink)"></div>
     <button class="mi" onclick="go('s-veh')"><span class="e">🚘</span>מסך הרכב וחידוש רישיון</button>
     <button class="mi" onclick="go('s-svc')"><span class="e">🛠️</span><span>מעקב טיפולים<small>לפי קילומטראז' וסוג רכב</small></span></button>
-    <button class="mi" onclick="go('s-rem')"><span class="e">🔔</span><span>תזכורות<small>התראות ויומן</small></span></button>
     <button class="mi" onclick="go('s-accident')"><span class="e">🆘</span><span>ממשק תאונה<small>צילום, סריקה, הגשה והפקת דוח</small></span></button>
     <button class="mi" onclick="go('s-settings')"><span class="e">⚙️</span>הגדרות והזנת פרטים</button>
   </div>
@@ -334,8 +333,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 /* ---------- navigation ---------- */
 var TITLES={'s-home':'הרכב שלי','s-settings':'הגדרות','s-accident':'ממשק תאונה','a-safety':'בטיחות','a-photos':'צילום תמונות','a-docs':'סריקת מסמכים','a-details':'פרטי האירוע','a-submit':'הגשה לביטוח','a-report':'דוח אירוע','s-check':'בדיקת רכב','s-fees':'אגרה וטסט','s-about':'על האפליקציה'};
 var PARENT={'a-safety':'s-accident','a-photos':'s-accident','a-docs':'s-accident','a-details':'s-accident','a-submit':'s-accident','a-report':'s-accident','s-accident':'s-home','s-settings':'s-home','s-check':'s-home','s-fees':'s-home','s-about':'s-home'};
-TITLES['s-veh']='הרכב';TITLES['s-svm']='טיפול';PARENT['s-svm']='s-svc';TITLES['s-svc']='מעקב טיפולים';TITLES['s-rem']='תזכורות';
-['s-settings','s-accident','s-check','s-svc','s-rem'].forEach(function(k){PARENT[k]='s-veh'});PARENT['s-veh']='s-home';
+TITLES['s-veh']='הרכב';TITLES['s-svm']='טיפול';PARENT['s-svm']='s-svc';TITLES['s-svc']='מעקב טיפולים';
+['s-settings','s-accident','s-check','s-svc'].forEach(function(k){PARENT[k]='s-veh'});PARENT['s-veh']='s-home';
 var cur='s-home';
 function show(id){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
@@ -345,7 +344,7 @@ function show(id){
   $('hlogo').style.display=id==='s-home'?'flex':'none';
   $('homeBanner').style.display=id==='s-veh'?'block':'none';
   $('main').scrollTop=0;
-  if(id==='s-home')renderHome();if(id==='s-veh')renderVeh();if(id==='s-svc')renderSvc();if(id==='s-svm')renderSvm();if(id==='s-rem')renderRem();
+  if(id==='s-home')renderHome();if(id==='s-veh')renderVeh();if(id==='s-svc')renderSvc();if(id==='s-svm')renderSvm();
   if(id==='s-settings')fillSettings();
   if(id==='s-accident')renderCubes();
   if(id==='a-photos')renderThumbs('photos');
@@ -397,6 +396,7 @@ function renderVeh(){
   else {st='אפשר לשלם עכשיו. נשארו '+dayW(c.left)+' לפקיעת הרישיון.';cls=c.left<=14?'bad':'warn'}
   h+='<div class="card hero"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+esc(name)+'</b>'+plateHtml(S.plate)+'</div>'+(S.model?'<div class="sub" style="margin-top:4px">'+esc(S.model)+'</div>':'')+'<div class="big">'+st+'</div><div class="sub">תוקף הרישיון עד '+fd(c.exp)+'</div></div>';
   h+=vehNav()+alertsHtml(S);
+  if(pd(S.expiry)||pd(S.ins))h+='<div class="btns" style="margin-bottom:10px"><button class="btn small sec" onclick="exportIcs(\'doc\')">📅 תזכורות רישיון וביטוח ליומן</button></div><div class="sub" style="margin:-4px 2px 10px">התראות מופיעות כאן רק כשפותחים את האפליקציה. ייבוא ליומן הוא חד פעמי ולא מסתנכרן.</div>';
   h+='<div class="grid">';
   h+='<div class="tile '+(c.toOpen<=0&&c.left>=0?'warn':'')+'"><b>חלון חידוש</b><div class="v">'+fd(c.open)+'</div><div class="s">עד '+fd(c.exp)+'. אפשר לשלם עד 60 יום לפני הפקיעה.</div></div>';
   h+='<div class="tile '+(c.test.need===true?'warn':c.test.need===false?'ok':'')+'"><b>טסט</b><div class="v">'+c.test.txt+'</div><div class="s">'+c.test.sub+(S.lastTest?' טסט אחרון: '+fd(pd(S.lastTest))+'.':'')+'</div></div>';
@@ -755,9 +755,9 @@ function delVeh(){
 function vehAlerts(v){
   var out=[],t=today();
   function dl(lbl,ds,pay){var d=pd(ds);if(!d)return;var l=dd(d,t);
-    if(l<0)out.push({lvl:'bad',txt:lbl+' פג לפני '+dayW(-l),go:'s-rem'});
-    else if(l<=7)out.push({lvl:'bad',txt:lbl+' פג בעוד '+dayW(l)+(pay?'. '+pay:''),go:'s-rem'});
-    else if(l<=30)out.push({lvl:'warn',txt:lbl+' פג בעוד '+dayW(l)+(pay?'. '+pay:''),go:'s-rem'});}
+    if(l<0)out.push({lvl:'bad',txt:lbl+' פג לפני '+dayW(-l),go:'s-fees'});
+    else if(l<=7)out.push({lvl:'bad',txt:lbl+' פג בעוד '+dayW(l)+(pay?'. '+pay:''),go:'s-fees'});
+    else if(l<=30)out.push({lvl:'warn',txt:lbl+' פג בעוד '+dayW(l)+(pay?'. '+pay:''),go:'s-fees'});}
   dl('רישיון הרכב',v.expiry,'הגיע הזמן לשלם אגרה ולקבוע טסט');
   dl('ביטוח חובה',v.ins,'');
   var um=nextMs(v);
@@ -767,7 +767,7 @@ function vehAlerts(v){
 function fmtKm(n){return Math.round(n).toLocaleString('he-IL')}
 function alertsHtml(v){
   var a=vehAlerts(v);if(!a.length)return'';
-  return a.slice(0,4).map(function(x){return '<button class="alr '+x.lvl+'" onclick="show(\''+x.go+'\')">'+(x.lvl==='bad'?'⚠️ ':'🔔 ')+esc(x.txt)+'</button>'}).join('')+(a.length>4?'<div class="sub" style="margin:-4px 2px 10px">ועוד '+(a.length-4)+' בלשונית התזכורות.</div>':'');
+  return a.slice(0,4).map(function(x){return '<button class="alr '+x.lvl+'" onclick="show(\''+x.go+'\')">'+(x.lvl==='bad'?'⚠️ ':'🔔 ')+esc(x.txt)+'</button>'}).join('')+(a.length>4?'<div class="sub" style="margin:-4px 2px 10px">ועוד '+(a.length-4)+' התראות נוספות.</div>':'');
 }
 function renderHome(){
   var h='';
@@ -787,7 +787,7 @@ function renderHome(){
   $('s-home').innerHTML=h;
 }
 function vehNav(){
-  var N=[['s-svc','🛠️','מעקב טיפולים','לפי ק"מ'],['s-rem','🔔','תזכורות','יומן והתראות'],['s-accident','🆘','ממשק תאונה','צילום והגשה'],['s-check','🔍','בדיקת רכב','הדרכה והיסטוריה'],['s-settings','⚙️','הגדרות','פרטי הרכב']];
+  var N=[['s-svc','🛠️','מעקב טיפולים','לפי ק"מ'],['s-accident','🆘','ממשק תאונה','צילום והגשה'],['s-check','🔍','בדיקת רכב','הדרכה והיסטוריה'],['s-settings','⚙️','הגדרות','פרטי הרכב']];
   return '<div class="cubes" style="margin:12px 0">'+N.map(function(n){return '<button class="cube" style="min-height:96px" onclick="show(\''+n[0]+'\')"><span class="e">'+n[1]+'</span><b>'+n[2]+'</b><small>'+n[3]+'</small></button>'}).join('')+'</div>';
 }
 
@@ -815,9 +815,10 @@ function kmInfo(v){
     var a=pts[0],b=pts[pts.length-1],days=dd(pd(b.d),pd(a.d));
     if(days>=30){perYear=Math.min(40000,Math.max(3000,(b.km-a.km)/days*365));basis=a.derived?'ממוצע מאז העלייה לכביש':'לפי עדכוני הקילומטראז\' שלך והמאגר'}
   }
+  var autoYear=perYear;if(v.kmYear>0){perYear=v.kmYear;basis='הערכה לפי '+fmtKm(v.kmYear)+' ק"מ בשנה שהגדרת'}
   var perDay=perYear/365,cur=null,est=false;
   if(last){var gap=Math.max(0,dd(t,pd(last.d)));cur=last.km+(gap>3?perDay*gap:0);est=gap>3;}
-  return {perYear:perYear,perDay:perDay,basis:basis,cur:cur,est:est,last:last};
+  return {autoYear:autoYear,perYear:perYear,perDay:perDay,basis:basis,cur:cur,est:est,last:last};
 }
 var SVC=[
  {k:'oil',n:'שמן מנוע ומסנן שמן',e:'🛢️',km:15000,mo:12,not:['ev']},
@@ -893,17 +894,38 @@ function nextMs(v){
   for(var i=0;i<MS_LIST.length;i++){var M=MS_LIST[i];if(M>=ki.cur-1){var c=msCount(v,M);return{M:M,left:M-ki.cur,done:c.done,total:c.total}}}
   return null;
 }
+
+function svcRem(v){
+  var um=nextMs(v),ki=kmInfo(v);if(!um)return null;
+  var t=today(),soon=um.left<=2000,d=soon?t:addDays(t,Math.max(0,Math.round((um.left-2000)/ki.perDay)));
+  return {um:um,ki:ki,soon:soon,date:d,done:um.done>=um.total};
+}
+function sdt(d){return d.getDate()+'.'+(d.getMonth()+1)}
+function remCard(v){
+  var r=svcRem(v);if(!r||r.done)return '';
+  var y=fmtKm(r.ki.perYear),h='<div class="card" style="padding:12px;background:#fff0c9"><b>🔔 תזכורת לפני הטיפול הבא ('+fmtKm(r.um.M)+' ק"מ)</b>';
+  if(r.soon)h+='<div style="margin-top:4px">'+(r.um.left<0?'עברת את הקילומטראז\' הזה. כדאי לבצע את הטיפול.':'הטיפול מתקרב: נשארו כ-'+fmtKm(Math.max(0,r.um.left))+' ק"מ.')+'</div>';
+  else h+='<div style="margin-top:4px">התזכורת תופיע בערך ב-<b>'+fd(r.date)+'</b>, כשנשארים כ-2,000 ק"מ לטיפול.</div>';
+  h+='<div class="sub" style="margin-top:4px">זו הערכה לפי '+y+' ק"מ בשנה'+(v.kmYear>0?' שהגדרת':' (הערכה אוטומטית, אפשר לשנות במסך מעקב הטיפולים)')+'. התזכורת מוצגת רק כשפותחים את האפליקציה. ליומן: ייבוא חד פעמי, לא מסתנכרן, ויש לייצא שוב אם התאריך משתנה.</div></div>';
+  return h;
+}
+function setKmYear(){var x=+$('ky-in').value;if(!(x>=1000&&x<=100000)){toast('הזן מספר בין 1,000 ל-100,000');return}S.kmYear=Math.round(x);save();toast('נשמר');renderSvc()}
+function autoKmYear(){delete S.kmYear;save();toast('חזר להערכה אוטומטית');renderSvc()}
 function renderSvc(){
   var v=S,ki=kmInfo(v),h='';ensureMs(v);
   h+='<div class="note bl">הנחיה כללית לפי סוג הדלק, לא לוח הטיפולים של היצרן לדגם שלך. לפרטים מדויקים: ספר הרכב או המוסך.</div>';
   h+='<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>קילומטראז\'</b><span style="font-size:18px;font-weight:800">'+(ki.cur!=null?(ki.est?'כ-':'')+fmtKm(ki.cur):'לא הוזן')+'</span></div>'+
     '<div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="km-in" inputmode="numeric" placeholder="עדכון מהמונה"><button class="btn small" onclick="addKm()">עדכון</button></div>'+
     '<div class="sub" style="margin-top:6px">התזכורת (2,000 ק"מ לפני) מחושבת לפי הקילומטראז\' האחרון שהזנת ומופיעה רק כשפותחים את האפליקציה.</div></div>';
+  var kiy=kmInfo(v);
+  h+='<div class="card" style="padding:12px"><b>ק"מ בשנה</b><div class="sub">משמש להערכת התאריך שבו תגיע לטיפול הבא. '+(v.kmYear>0?'ערך שהגדרת.':'כרגע הערכה אוטומטית ('+esc(kiy.basis)+').')+'</div><div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="ky-in" inputmode="numeric" value="'+Math.round((v.kmYear>0?v.kmYear:kiy.perYear)/500)*500+'"><button class="btn small" onclick="setKmYear()">שמירה</button></div>'+(v.kmYear>0?'<button class="btn small sec" style="margin-top:8px" onclick="autoKmYear()">חזרה להערכה אוטומטית</button>':'')+'</div>';
+  h+=remCard(v);
+  h+='<div class="btns"><button class="btn small" onclick="exportIcs(\'svc\')">📅 הוספת תזכורת הטיפול ליומן</button></div>';
   h+='<h2>בחר טיפול</h2><div class="mgrid">';
   var nx=nextMs(v);
   MS_LIST.forEach(function(M){
     var mc=msCost(v,M),c=msCount(v,M),cl=c.done===c.total?'ok':(ki.cur!=null&&M<ki.cur-1)?'past':(nx&&nx.M===M)?'warn now':'';
-    h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(M/1000)+'</b><span>אלף ק"מ</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small>'+(mc?'<em>כ-'+fR(mc)+'</em>':'')+'</button>';
+    h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(M/1000)+'</b><span>אלף ק"מ</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small>'+(mc?'<em>כ-'+fR(mc)+'</em>':'')+((nx&&nx.M===M&&nx.done<nx.total)?'<small class="rm">🔔 '+sdt(svcRem(v).date)+'</small>':'')+'</button>';
   });
   h+='</div><div class="sub" style="margin:8px 2px">'+COST_NOTE+'</div><div class="sub" style="margin:8px 2px">הטיפולים ממשיכים עד 600 אלף ק"מ. ירוק: הכל סומן. מקווקו: הקילומטראז\' כבר עבר ולא הכל סומן. צהוב: הטיפול הקרוב.</div>';
   $('s-svc').innerHTML=h;
@@ -952,7 +974,7 @@ var curM=15000,openI={};
 function openMs(M){curM=M;openI={};show('s-svm')}
 function renderSvm(){
   var v=S,d=v.ms[curM]||{},h='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק"מ. מסמנים מה הוחלף או נבדק. לחיצה על i מסבירה מתי, איך וכמה זה בערך עולה.</div>';
-  var mt=msCost(v,curM);if(mt)h+='<div class="card" style="padding:10px 14px"><b>עלות משוערת לטיפול כולו: כ-'+fR(mt)+'</b><div class="sub">'+COST_NOTE+'</div></div>';
+  var nx_=nextMs(v);if(nx_&&nx_.M===curM)h+=remCard(v);var mt=msCost(v,curM);if(mt)h+='<div class="card" style="padding:10px 14px"><b>עלות משוערת לטיפול כולו: כ-'+fR(mt)+'</b><div class="sub">'+COST_NOTE+'</div></div>';
   msItems(v,curM).forEach(function(i){
     var inf=INFO[i[0]]||['',''],cs=COST[i[0]]||{r:null,t:''};
     h+='<div class="row '+(d[i[0]]?'opt':'req')+'"><input type="checkbox" '+(d[i[0]]?'checked':'')+' onchange="tickMs(\''+i[0]+'\',this.checked)"><div class="t">'+i[1]+'<span class="cst">'+(cs&&cs.r?'כ-'+fR(cs.r):'כלול בטיפול')+'</span></div><button class="q" style="font-family:serif;font-style:italic" onclick="toggleI(\''+i[0]+'\')">i</button></div>'+
@@ -995,7 +1017,7 @@ function remEvents(v){
   if(ins){add('ins-30',addDays(ins,-30),'חודש לפקיעת ביטוח חובה','פקיעה ב-'+fd(ins)+'. ביטוח חובה בתוקף נדרש לתשלום האגרה ולטסט.');add('ins-7',addDays(ins,-7),'שבוע לפקיעת ביטוח חובה','פקיעה ב-'+fd(ins)+'.');add('ins-0',ins,'היום פג תוקף ביטוח חובה','')}
   var um=nextMs(v),ki=kmInfo(v);
   if(um&&um.done<um.total){var d=um.left>2000&&ki.perDay>0?addDays(t,Math.round((um.left-2000)/ki.perDay)):t;
-    add('svc-'+um.M,d,'מתקרב טיפול '+fmtKm(um.M)+' ק"מ','בסביבות '+fmtKm(um.M)+' ק"מ. התאריך הוא הערכה לפי קצב הנסיעה. כדאי לעדכן קילומטראז\' ולייצא שוב.');}
+    add('svc-'+um.M,d,'מתקרב טיפול '+fmtKm(um.M)+' ק"מ','בסביבות '+fmtKm(um.M)+' ק"מ. התאריך הוא הערכה לפי '+fmtKm(ki.perYear)+' ק"מ בשנה'+(v.kmYear>0?' שהגדרת':'')+', 2,000 ק"מ לפני הטיפול. אם משנים את הקילומטראז\' או הנתון, יש לייצא שוב.');}
   ev.sort(function(a,b){return a.date-b.date});return ev;
 }
 function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
@@ -1013,7 +1035,7 @@ function buildIcs(evs){
   L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n';
 }
 function exportIcs(which){
-  var evs=remEvents(S);if(which!=null&&which!=='all')evs=[evs[which]];if(!evs.length){toast('אין אירועים עתידיים');return}
+  var evs=remEvents(S);if(which==='svc')evs=evs.filter(function(e){return e.uid.indexOf('-svc-')>0});else if(which==='doc')evs=evs.filter(function(e){return e.uid.indexOf('-svc-')<0});else if(which!=null&&which!=='all')evs=[evs[which]];if(!evs.length){toast('אין אירועים עתידיים');return}
   var ics=buildIcs(evs),isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(isIOS){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);return}
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='car-reminders.ics';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);
@@ -1022,19 +1044,6 @@ function shareIcs(){
   var evs=remEvents(S);if(!evs.length){toast('אין אירועים עתידיים');return}
   var f=new File([buildIcs(evs)],'car-reminders.ics',{type:'text/calendar'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});else toast('השיתוף אינו נתמך כאן. השתמש בכפתור "הוספה ליומן"');
-}
-function renderRem(){
-  var v=S,h='',al=vehAlerts(v),ev=remEvents(v);
-  h+='<div class="note">אמת פשוטה: דפדפן באייפון לא יכול לשלוח התראות כשהאפליקציה סגורה בלי שרת, ואין לנו שרת. לכן יש שני מנגנונים: <b>1) התראות בתוך האפליקציה</b>, שמופיעות רק כשפותחים אותה. <b>2) אירועי יומן (.ics)</b>: קובץ שמייבאים ליומן, לא מסתנכרן, ואחרי שינוי תאריכים או קילומטראז\' צריך לייצא שוב. ההתראה ביומן היא ההתראה היחידה שפועלת כשהאפליקציה סגורה. <b>3) התראות דחיפה אמיתיות</b> (Push) אינן קיימות באפליקציה הזו: הן דורשות שרת, הוספה למסך הבית ושירות רקע, ולא נבנו או נבדקו.</div>';
-  h+='<h2>מה דורש תשומת לב עכשיו</h2>';
-  h+=al.length?alertsHtml(v):'<div class="row opt"><div class="t">אין כרגע התראות פעילות 👌</div></div>';
-  h+='<div class="note bl">כללי התזכורת: טיפולים, 2,000 ק"מ לפני. רישיון, אגרה וביטוח: חלון תשלום נפתח (60 יום לפני), חודש לפני, שבוע לפני וביום הפקיעה.</div>';
-  h+='<h2 style="margin-top:14px">הוספה ליומן באייפון</h2>';
-  h+='<div class="btns"><button class="btn small" onclick="exportIcs(\'all\')">📅 הוספת הכל ליומן ('+ev.length+')</button><button class="btn small sec" onclick="shareIcs()">שיתוף כקובץ</button></div>';
-  h+='<div class="sub" style="margin:8px 2px">כל אירוע מוגדר כיום שלם עם התראה ב-09:00. לכל אירוע מזהה קבוע, כך שייבוא חוזר מעדכן ולא מכפיל (תלוי באפליקציית היומן). תאריכי טיפולים הם הערכה לפי קצב הנסיעה: אחרי עדכון קילומטראז\' כדאי לייצא שוב. הייצוא לא נבדק על אייפון אמיתי.</div>';
-  if(!ev.length)h+='<div class="sub">אין אירועים עתידיים. הזן תוקף רישיון, ביטוח וקילומטראז\' בהגדרות או במעקב הטיפולים.</div>';
-  ev.forEach(function(e,i){h+='<div class="row info"><div class="t"><b>'+esc(e.title.split(' · ')[0])+'</b><br><span class="sub">'+fd(e.date)+' · התראה ב-09:00</span></div><button class="btn small sec" onclick="exportIcs('+i+')">ליומן</button></div>'});
-  $('s-rem').innerHTML=h;
 }
 
 /* ---------- registry: extended details ---------- */
