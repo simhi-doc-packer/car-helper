@@ -103,6 +103,10 @@ details ul{margin:6px 0;padding-right:20px}
 #sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;z-index:45;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);transform:translateY(105%);transition:transform .2s;max-height:85vh;overflow-y:auto}
 #sheet.on{transform:none}
 .vh{display:none}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ms{border:0;border-radius:16px;background:#fff;box-shadow:0 1px 4px #00000012;padding:12px 4px;font-family:inherit;color:var(--ink);text-align:center;min-height:92px}
+.ms b{display:block;font-size:28px;line-height:1.1}.ms span{display:block;font-size:12.5px;color:var(--mut)}.ms small{display:block;margin-top:4px;font-size:13px;font-weight:700}
+.ms.ok{background:var(--green)}.ms.past{background:#fff;opacity:.85;border:1.5px dashed #e3b5b5}.ms.warn{background:#fff0c9}.ms.now{outline:2.5px solid #e0a800}
 </style>
 </head>
 <body>
@@ -120,6 +124,7 @@ details ul{margin:6px 0;padding-right:20px}
   <section class="screen" id="s-veh"></section>
   <section class="screen" id="s-svc"></section>
   <section class="screen" id="s-rem"></section>
+  <section class="screen" id="s-svm"></section>
 
   <!-- SETTINGS -->
   <section class="screen" id="s-settings">
@@ -272,7 +277,7 @@ details ul{margin:6px 0;padding-right:20px}
     <div class="card"><h2>על האפליקציה ופרטיות</h2>
       <div class="sub" style="line-height:1.6">
       <p><b>תזכורות:</b> דפדפן באייפון לא מפעיל התראות ברקע בלי שרת, ואין לאפליקציה שרת. ההתראות בתוך האפליקציה מופיעות רק כשפותחים אותה. התראה ברקע אפשרית רק דרך אירועי יומן עם התראה, שמייצאים מלשונית התזכורות.</p>
-      <p><b>טיפולים:</b> האינטרוולים הם הנחיה כללית לפי סוג דלק, לא לוח הטיפולים של היצרן לדגם שלך.</p>
+      <p><b>טיפולים:</b> רשימות הטיפול לפי ציוני דרך של 15,000 ק"מ הן הנחיה כללית לפי סוג דלק, לא לוח הטיפולים של היצרן לדגם שלך.</p>
       <p>כל הפרטים, התמונות והמסמכים נשמרים בדפדפן של הטלפון שלך בלבד. אין שרת של האפליקציה ואין התחברות.</p>
       <p>שני מקרים שבהם יש פנייה החוצה: טעינה או חיפוש לפי מספר רכב (נשלח ל-data.gov.il, אתר המדינה), וקישורים שפותחים אתרי gov.il.</p>
       <p>סאפרי עשוי למחוק נתוני אתר שלא נעשה בהם שימוש זמן ארוך. הוספה למסך הבית מצמצמת זאת. את דוח התאונה כדאי לשמור כקובץ ולשלוח לעצמך.</p>
@@ -327,18 +332,18 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 /* ---------- navigation ---------- */
 var TITLES={'s-home':'הרכב שלי','s-settings':'הגדרות','s-accident':'ממשק תאונה','a-safety':'בטיחות','a-photos':'צילום תמונות','a-docs':'סריקת מסמכים','a-details':'פרטי האירוע','a-submit':'הגשה לביטוח','a-report':'דוח אירוע','s-check':'בדיקת רכב','s-fees':'אגרה וטסט','s-about':'על האפליקציה'};
 var PARENT={'a-safety':'s-accident','a-photos':'s-accident','a-docs':'s-accident','a-details':'s-accident','a-submit':'s-accident','a-report':'s-accident','s-accident':'s-home','s-settings':'s-home','s-check':'s-home','s-fees':'s-home','s-about':'s-home'};
-TITLES['s-veh']='הרכב';TITLES['s-svc']='מעקב טיפולים';TITLES['s-rem']='תזכורות';
+TITLES['s-veh']='הרכב';TITLES['s-svm']='טיפול';PARENT['s-svm']='s-svc';TITLES['s-svc']='מעקב טיפולים';TITLES['s-rem']='תזכורות';
 ['s-settings','s-accident','s-check','s-svc','s-rem'].forEach(function(k){PARENT[k]='s-veh'});PARENT['s-veh']='s-home';
 var cur='s-home';
 function show(id){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
   $(id).classList.add('on');cur=id;
-  $('title').textContent=id==='s-veh'?vname(S):(TITLES[id]||'הרכב שלי');
+  $('title').textContent=id==='s-veh'?vname(S):id==='s-svm'?('טיפול '+(curM/1000)+' אלף'):(TITLES[id]||'הרכב שלי');
   $('back').style.display=id==='s-home'?'none':'block';
   $('hlogo').style.display=id==='s-home'?'flex':'none';
   $('homeBanner').style.display=id==='s-veh'?'block':'none';
   $('main').scrollTop=0;
-  if(id==='s-home')renderHome();if(id==='s-veh')renderVeh();if(id==='s-svc')renderSvc();if(id==='s-rem')renderRem();
+  if(id==='s-home')renderHome();if(id==='s-veh')renderVeh();if(id==='s-svc')renderSvc();if(id==='s-svm')renderSvm();if(id==='s-rem')renderRem();
   if(id==='s-settings')fillSettings();
   if(id==='s-accident')renderCubes();
   if(id==='a-photos')renderThumbs('photos');
@@ -753,13 +758,8 @@ function vehAlerts(v){
     else if(l<=30)out.push({lvl:'warn',txt:lbl+' פג בעוד '+dayW(l)+(pay?'. '+pay:''),go:'s-rem'});}
   dl('רישיון הרכב',v.expiry,'הגיע הזמן לשלם אגרה ולקבוע טסט');
   dl('ביטוח חובה',v.ins,'');
-  var und=[];
-  svcRows(v).forEach(function(r){
-    if(r.st==='over')out.push({lvl:'bad',txt:'טיפול באיחור: '+r.it.n,go:'s-svc'});
-    else if(r.st==='soon'&&r.L)out.push({lvl:'warn',txt:'טיפול מתקרב: '+r.it.n+(r.remKm!=null?' (בעוד כ-'+fmtKm(Math.max(0,r.remKm))+' ק"מ)':''),go:'s-svc'});
-    else if(r.st==='soon')und.push(r);
-  });
-  if(und.length)out.push({lvl:'warn',txt:und.length+' טיפולים שלא תועדו מתקרבים לציון דרך ('+und.slice(0,2).map(function(r){return r.it.n}).join(', ')+(und.length>2?' ועוד':'')+'). כדאי לתעד מה כבר בוצע',go:'s-svc'});
+  var um=nextMs(v);
+  if(um&&um.left<=2000&&um.done<um.total)out.push({lvl:um.left<0?'bad':'warn',txt:'מתקרב טיפול '+fmtKm(um.M)+' ק"מ ('+(um.left<0?'עברת אותו':'בעוד כ-'+fmtKm(Math.max(0,um.left))+' ק"מ')+')',go:'s-svc'});
   return out;
 }
 function fmtKm(n){return Math.round(n).toLocaleString('he-IL')}
@@ -867,67 +867,65 @@ function svcRows(v){
   });
   return rows;
 }
-function renderSvc(){
-  var v=S,ki=kmInfo(v),h='',rows=svcRows(v);
-  h+='<div class="note bl">האינטרוולים כאן הם הנחיה כללית לפי סוג הדלק בלבד, לא לוח הטיפולים של היצרן לדגם שלך. אפשר לשנות כל אינטרוול לפי ספר הרכב או המוסך, ולתעד תאריך וקילומטראז\' של כל טיפול. אזהרת ה-2,000 ק"מ מחושבת לפי הקילומטראז\' האחרון שהזנת (או הערכה לפי קצב נסיעה) ומופיעה רק כשפותחים את האפליקציה. היא לא מזהה לבד שהרכב נסע.</div>';
-  h+='<div class="card"><b>קילומטראז\'</b><div class="big" style="margin:6px 0 2px">'+(ki.cur!=null?(ki.est?'כ-':'')+fmtKm(ki.cur)+' ק"מ':'לא הוזן')+'</div><div class="sub">'+(ki.last?'קריאה אחרונה: '+fmtKm(ki.last.km)+' ק"מ ב-'+fd(pd(ki.last.d))+(ki.last.reg?' (מהמאגר, בטסט האחרון)':'')+'. '+(ki.est?'הערכה להיום לפי '+Math.round(ki.perYear).toLocaleString('he-IL')+' ק"מ בשנה ('+ki.basis+').':''):'הזן את הקילומטראז\' מהמונה כדי לקבל חישוב. טעינה לפי מספר רכב מכניסה את הקריאה מהטסט האחרון.')+'</div>'+
-    '<label>עדכון קילומטראז\' מהמונה</label><div style="display:flex;gap:8px"><input type="number" id="km-in" inputmode="numeric" placeholder="למשל 87500"><button class="btn small" onclick="addKm()">עדכון</button></div></div>';
-  h+='<div class="card sub">דלק: <b>'+FUEL_HE[fuelOf(v)]+'</b>'+(v.belt==='chain'?' · שרשרת תזמון':v.belt==='belt'?' · רצועת תזמון':'')+'. אפשר לשנות בהגדרות.</div>';
-  var lab={ok:'תקין',soon:'מתקרב',over:'באיחור',unk:'לא תועד',chk:'כדאי לבדוק'},cl={ok:'ok',soon:'warn',over:'bad',unk:'',chk:'warn'};
-  rows.forEach(function(r){
-    var s='';
-    if(r.L){s+='בוצע ב-'+fd(pd(r.L.d))+(r.L.km!=null?' ב-'+fmtKm(r.L.km)+' ק"מ':'')+'. ';
-      if(r.dueKm!=null)s+='הבא ב-'+fmtKm(r.dueKm)+' ק"מ'+(r.remKm!=null?' ('+(r.remKm<0?'באיחור של '+fmtKm(-r.remKm):'בעוד '+fmtKm(r.remKm))+')':'')+'. ';
-      if(r.dueDate)s+='או עד '+fd(r.dueDate)+'. ';
-    } else {
-      s+='לא תועד. ';
-      if(r.sug)s+=(r.st==='chk'?'הקילומטראז\' כבר עבר את '+fmtKm(r.it.km)+' ולא ידוע אם בוצע, כדאי לבדוק במסמכים. ':'לפי הקילומטראז\' הנוכחי, ציון הדרך הקרוב: '+fmtKm(r.sug)+' ק"מ (בעוד '+fmtKm(r.remKm)+'). ');
-    }
-    s+='<span style="color:var(--mut)">אינטרוול כללי: '+[r.it.km?fmtKm(r.it.km)+' ק"מ':'',r.it.mo?(r.it.mo%12===0?(r.it.mo/12===1?'שנה':r.it.mo/12+' שנים'):r.it.mo+' חודשים'):''].filter(Boolean).join(' או '||'')+'</span>';
-    h+='<div class="svc '+cl[r.st]+'"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:26px">'+r.it.e+'</span><div style="flex:1"><b>'+r.it.n+'</b> <span class="pill">'+lab[r.st]+'</span></div></div><div class="sub" style="margin:6px 0 8px">'+s+'</div><button class="btn small sec" onclick="openSheet(\''+r.it.k+'\')">סימון כבוצע</button> <button class="btn small sec" onclick="editIv(\''+r.it.k+'\')">שינוי אינטרוול</button></div>';
+var MS_LIST=[];for(var _i=1;_i<=20;_i++)MS_LIST.push(_i*15000);
+function msItems(v,M){
+  var f=fuelOf(v),L=[];
+  if(f!=='ev')L.push(['oil','החלפת שמן ומסנן שמן']);
+  L.push(['cab','מסנן מזגן'],['brk','בדיקת בלמים'],['tire','בדיקת צמיגים והחלפת מקומות'],['bat','בדיקת מצבר']);
+  if(M%30000===0){if(f!=='ev')L.push(['air','מסנן אוויר למנוע']);if(f==='diesel')L.push(['dfuel','מסנן סולר']);L.push(['bfl','נוזל בלמים'])}
+  if(M%60000===0){if(f==='petrol'||f==='hybrid'||f==='lpg')L.push(['plug','מצתים']);if(f!=='ev')L.push(['gear','שמן גיר']);L.push(['cool','נוזל קירור'])}
+  if(M%90000===0&&f!=='ev')L.push(['belt',v.belt==='chain'?'בדיקת שרשרת תזמון':'רצועת תזמון (אם יש שרשרת: בדיקה)']);
+  return L;
+}
+function ensureMs(v){
+  if(v.msMig)return;v.ms=v.ms||{};
+  (v.log||[]).forEach(function(x){
+    if(x.km==null||x.k==='other')return;var M=Math.max(15000,Math.round(x.km/15000)*15000);
+    if(msItems(v,M).some(function(i){return i[0]===x.k})){v.ms[M]=v.ms[M]||{};v.ms[M][x.k]=true}
   });
-  var lg=(v.log||[]).slice().sort(function(a,b){return pd(b.d)-pd(a.d)});
-  h+='<h2 style="margin-top:14px">יומן טיפולים</h2>';
-  if(!lg.length)h+='<div class="sub">עוד לא תועדו טיפולים.</div>';
-  lg.forEach(function(x){var nm=x.k==='other'?(x.t||'טיפול אחר'):(SVC.filter(function(i){return i.k===x.k})[0]||{n:x.k}).n;
-    h+='<div class="row info"><div class="t"><b>'+esc(nm)+'</b><br><span class="sub">'+fd(pd(x.d))+(x.km!=null?' · '+fmtKm(x.km)+' ק"מ':'')+(x.note?' · '+esc(x.note):'')+'</span></div><button class="q" style="background:#fff" onclick="delLog('+x.id+')">✕</button></div>'});
-  h+='<button class="btn sec" style="margin-top:8px" onclick="openSheet(\'other\')">+ תיעוד טיפול אחר (טקסט חופשי)</button>';
+  v.msMig=1;
+}
+function msCount(v,M){ensureMs(v);var it=msItems(v,M),d=(v.ms[M]||{}),n=0;it.forEach(function(i){if(d[i[0]])n++});return{done:n,total:it.length}}
+function nextMs(v){
+  var ki=kmInfo(v);if(ki.cur==null)return null;
+  for(var i=0;i<MS_LIST.length;i++){var M=MS_LIST[i];if(M>=ki.cur-1){var c=msCount(v,M);return{M:M,left:M-ki.cur,done:c.done,total:c.total}}}
+  return null;
+}
+function renderSvc(){
+  var v=S,ki=kmInfo(v),h='';ensureMs(v);
+  h+='<div class="note bl">הנחיה כללית לפי סוג הדלק, לא לוח הטיפולים של היצרן לדגם שלך. לפרטים מדויקים: ספר הרכב או המוסך.</div>';
+  h+='<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>קילומטראז\'</b><span style="font-size:18px;font-weight:800">'+(ki.cur!=null?(ki.est?'כ-':'')+fmtKm(ki.cur):'לא הוזן')+'</span></div>'+
+    '<div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="km-in" inputmode="numeric" placeholder="עדכון מהמונה"><button class="btn small" onclick="addKm()">עדכון</button></div>'+
+    '<div class="sub" style="margin-top:6px">התזכורת (2,000 ק"מ לפני) מחושבת לפי הקילומטראז\' האחרון שהזנת ומופיעה רק כשפותחים את האפליקציה.</div></div>';
+  h+='<h2>בחר טיפול</h2><div class="mgrid">';
+  var nx=nextMs(v);
+  MS_LIST.forEach(function(M){
+    var c=msCount(v,M),cl=c.done===c.total?'ok':(ki.cur!=null&&M<ki.cur-1)?'past':(nx&&nx.M===M)?'warn now':'';
+    h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(M/1000)+'</b><span>אלף ק"מ</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small></button>';
+  });
+  h+='</div><div class="sub" style="margin:8px 2px">הטיפולים ממשיכים עד 300 אלף ק"מ. ירוק: הכל סומן. מקווקו: הקילומטראז\' כבר עבר ולא הכל סומן. צהוב: הטיפול הקרוב.</div>';
   $('s-svc').innerHTML=h;
+  var e=document.querySelector('#s-svc .ms.now');if(e)setTimeout(function(){e.scrollIntoView({block:'center'})},60);
 }
-function editIv(k){
-  var it=SVC.filter(function(i){return i.k===k})[0],o=(S.iv||{})[k]||{};
-  var km=prompt('כל כמה ק"מ ('+it.n+')? לפי ספר הרכב או המוסך. השאר ריק ללא מגבלת ק"מ. 0 לאיפוס לברירת המחדל.',o.km!==undefined?(o.km||''):(it.km||''));
-  if(km===null)return;
-  if(km==='0'){if(S.iv)delete S.iv[k];save();renderSvc();return}
-  var mo=prompt('כל כמה חודשים? השאר ריק ללא מגבלת זמן.',o.mo!==undefined?(o.mo||''):(it.mo||''));
-  if(mo===null)return;
-  S.iv=S.iv||{};S.iv[k]={km:km===''?null:parseInt(km,10),mo:mo===''?null:parseInt(mo,10)};save();renderSvc();
+var curM=15000;
+function openMs(M){curM=M;show('s-svm')}
+function renderSvm(){
+  var v=S,d=v.ms[curM]||{},h='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק"מ. מסמנים מה בוצע.</div>';
+  msItems(v,curM).forEach(function(i){
+    h+='<div class="row '+(d[i[0]]?'opt':'req')+'"><input type="checkbox" '+(d[i[0]]?'checked':'')+' onchange="tickMs(\''+i[0]+'\',this.checked)"><div class="t">'+i[1]+'</div></div>';
+  });
+  h+='<div class="btns" style="margin-top:8px"><button class="btn small sec" onclick="tickAll(true)">סימון הכל</button><button class="btn small sec" onclick="tickAll(false)">ניקוי</button></div>';
+  $('s-svm').innerHTML=h;
 }
+function tickMs(k,on){S.ms[curM]=S.ms[curM]||{};S.ms[curM][k]=on;save();renderSvm()}
+function tickAll(on){S.ms[curM]={};if(on)msItems(S,curM).forEach(function(i){S.ms[curM][i[0]]=true});save();renderSvm()}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function addKm(){
   var n=parseInt($('km-in').value,10);if(!(n>=0)){toast('הזן מספר');return}
   S.km=(S.km||[]);var last=kmPoints(S).pop();
   if(last&&n<last.km&&!confirm('הקילומטראז\' נמוך מהקריאה הקודמת ('+fmtKm(last.km)+'). לשמור בכל זאת?'))return;
   var d=iso(today());S.km=S.km.filter(function(r){return r.d!==d});S.km.push({d:d,km:n});save();toast('עודכן');renderSvc();
 }
-function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-var sheetKey=null;
-function openSheet(k){
-  sheetKey=k;var ki=kmInfo(S),it=SVC.filter(function(i){return i.k===k})[0];
-  $('sh-title').textContent=k==='other'?'תיעוד טיפול אחר':it.n;
-  $('sh-textw').style.display=k==='other'?'block':'none';$('sh-text').value='';
-  $('sh-date').value=iso(today());$('sh-km').value=ki.cur!=null?Math.round(ki.cur):'';$('sh-note').value='';
-  $('sheet').classList.add('on');$('veil2').classList.add('on');
-}
-function closeSheet(){$('sheet').classList.remove('on');$('veil2').classList.remove('on')}
-function saveSheet(){
-  var d=$('sh-date').value,km=$('sh-km').value===''?null:parseInt($('sh-km').value,10);
-  if(!pd(d)){toast('בחר תאריך');return}
-  if(sheetKey==='other'&&!$('sh-text').value.trim()){toast('כתוב מה בוצע');return}
-  S.log=S.log||[];S.log.push({id:Date.now(),k:sheetKey,d:d,km:km,note:$('sh-note').value.trim(),t:sheetKey==='other'?$('sh-text').value.trim():undefined});
-  if(km!=null){var last=kmPoints(S).pop();if(!last||pd(d)>=pd(last.d)){S.km=(S.km||[]).filter(function(r){return r.d!==d});S.km.push({d:d,km:km})}}
-  save();closeSheet();toast('נשמר ביומן');renderSvc();
-}
-function delLog(id){if(confirm('למחוק את הרישום?')){S.log=(S.log||[]).filter(function(x){return x.id!==id});save();renderSvc()}}
 
 /* ---------- fee estimate ---------- */
 var FEE={1:[849,972,1109,1266],2:[1076,1230,1404,1610],3:[1297,1487,1698,1941],4:[1422,1674,1968,2315],5:[1490,1802,2184,2651],6:[1585,2117,2823,3764],7:[1840,2627,3753,5364]};
@@ -950,13 +948,9 @@ function remEvents(v){
   }
   var ins=pd(v.ins);
   if(ins){add('ins-30',addDays(ins,-30),'חודש לפקיעת ביטוח חובה','פקיעה ב-'+fd(ins)+'. ביטוח חובה בתוקף נדרש לתשלום האגרה ולטסט.');add('ins-7',addDays(ins,-7),'שבוע לפקיעת ביטוח חובה','פקיעה ב-'+fd(ins)+'.');add('ins-0',ins,'היום פג תוקף ביטוח חובה','')}
-  svcRows(v).forEach(function(r){
-    if(r.dueKm==null)return;
-    var d=r.estDate||(r.remKm!=null&&r.remKm<=2000?t:null);
-    if(r.dueDate&&(!d||r.dueDate<addDays(d,0)))d=addDays(r.dueDate,-30);
-    if(!d)return;if(d<t)d=t;
-    add('svc-'+r.it.k+'-'+r.dueKm,d,'טיפול מתקרב: '+r.it.n,'לפי החישוב, '+(r.dueKm?'בסביבות '+fmtKm(r.dueKm)+' ק"מ':'')+'. תאריך משוער לפי קצב הנסיעה. האינטרוול הוא הנחיה כללית ולא לוח היצרן.');
-  });
+  var um=nextMs(v),ki=kmInfo(v);
+  if(um&&um.done<um.total){var d=um.left>2000&&ki.perDay>0?addDays(t,Math.round((um.left-2000)/ki.perDay)):t;
+    add('svc-'+um.M,d,'מתקרב טיפול '+fmtKm(um.M)+' ק"מ','בסביבות '+fmtKm(um.M)+' ק"מ. התאריך הוא הערכה לפי קצב הנסיעה. כדאי לעדכן קילומטראז\' ולייצא שוב.');}
   ev.sort(function(a,b){return a.date-b.date});return ev;
 }
 function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
@@ -1034,7 +1028,7 @@ function regKmReading(a,h){
 /* ---------- init ---------- */
 (function(){
   var h=(location.hash||'').slice(1);
-  show(TITLES[h]&&(h==='s-home'||h==='s-fees'||h==='s-about'||S.id)?h:'s-home');
+  show(TITLES[h]&&(h==='s-home'||h==='s-fees'||h==='s-about'||(S.id&&h!=='s-svm'))?h:'s-home');
 })();
 </script>
 </body>
