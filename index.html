@@ -92,6 +92,17 @@ details ul{margin:6px 0;padding-right:20px}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:50;display:none;max-width:90%}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-left:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.alr{display:block;width:100%;text-align:right;border:0;border-radius:14px;padding:11px 13px;margin-bottom:8px;font-size:15px;font-family:inherit;color:var(--ink);line-height:1.35}
+.alr.warn{background:#fff0c9}.alr.bad{background:var(--redl)}
+.vcard{display:block;width:100%;text-align:right;border:0;border-radius:18px;padding:14px;margin-bottom:10px;background:#fff;box-shadow:0 1px 4px #00000012;font-family:inherit;color:var(--ink)}
+.vcard.ok{background:linear-gradient(135deg,#fff,#eaf7ee)}.vcard.warn{background:linear-gradient(135deg,#fff,#fff3d6)}.vcard.bad{background:linear-gradient(135deg,#fff,#ffe1e1)}
+.vbadge{display:inline-block;margin-top:8px;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600;background:#fff;border:1px solid #0001}
+.svc{background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px #00000012}
+.svc.ok{background:var(--green)}.svc.warn{background:#fff0c9}.svc.bad{background:var(--redl)}
+#veil2{position:fixed;inset:0;background:#0006;display:none;z-index:40}#veil2.on{display:block}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;z-index:45;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);transform:translateY(105%);transition:transform .2s;max-height:85vh;overflow-y:auto}
+#sheet.on{transform:none}
+.vh{display:none}
 </style>
 </head>
 <body>
@@ -106,6 +117,9 @@ details ul{margin:6px 0;padding-right:20px}
 
   <!-- HOME -->
   <section class="screen on" id="s-home"></section>
+  <section class="screen" id="s-veh"></section>
+  <section class="screen" id="s-svc"></section>
+  <section class="screen" id="s-rem"></section>
 
   <!-- SETTINGS -->
   <section class="screen" id="s-settings">
@@ -121,13 +135,18 @@ details ul{margin:6px 0;padding-right:20px}
       <label>תאריך עלייה ראשונה לכביש (לחישוב פטור מטסט)</label><input type="date" id="f-firstreg">
       <label>סוג שימוש</label>
       <select id="f-usage"><option value="private">רכב פרטי</option><option value="rental">רכב להשכרה או ליסינג</option></select>
+      <label>קילומטראז' נוכחי (מהמונה)</label><input type="number" id="f-km" inputmode="numeric" placeholder="למשל 87500">
+      <label>סוג דלק (לחישוב טיפולים)</label>
+      <select id="f-fuel"><option value="auto">לפי המאגר (אוטומטי)</option><option value="petrol">בנזין</option><option value="diesel">דיזל</option><option value="hybrid">היברידי</option><option value="ev">חשמלי</option><option value="lpg">גז</option></select>
+      <label>מנגנון תזמון המנוע</label>
+      <select id="f-belt"><option value="unknown">לא ידוע</option><option value="belt">רצועת תזמון</option><option value="chain">שרשרת תזמון</option></select>
       <label>תוקף ביטוח חובה (עד תאריך)</label><input type="date" id="f-ins">
       <label>חברת הביטוח (לא חובה)</label><input type="text" id="f-insco" placeholder="שם חברה">
       <label>הטלפון שלך (יופיע בדוח התאונה)</label><input type="tel" id="f-phone" placeholder="05X-XXXXXXX">
       <label>שם מלא (יופיע בדוח התאונה)</label><input type="text" id="f-owner">
     </div>
     <button class="btn" onclick="saveSettings()">שמירה</button>
-    <button class="btn sec" style="margin-top:10px" onclick="wipe()">מחיקת כל הנתונים מהטלפון</button>
+    <button class="btn sec" style="margin-top:10px" onclick="delVeh()">מחיקת הרכב הזה מהטלפון</button>
   </section>
 
   <!-- ACCIDENT -->
@@ -252,6 +271,8 @@ details ul{margin:6px 0;padding-right:20px}
   <section class="screen" id="s-about">
     <div class="card"><h2>על האפליקציה ופרטיות</h2>
       <div class="sub" style="line-height:1.6">
+      <p><b>תזכורות:</b> דפדפן באייפון לא מפעיל התראות ברקע בלי שרת, ואין לאפליקציה שרת. ההתראות בתוך האפליקציה מופיעות רק כשפותחים אותה. התראה ברקע אפשרית רק דרך אירועי יומן עם התראה, שמייצאים מלשונית התזכורות.</p>
+      <p><b>טיפולים:</b> האינטרוולים הם הנחיה כללית לפי סוג דלק, לא לוח הטיפולים של היצרן לדגם שלך.</p>
       <p>כל הפרטים, התמונות והמסמכים נשמרים בדפדפן של הטלפון שלך בלבד. אין שרת של האפליקציה ואין התחברות.</p>
       <p>שני מקרים שבהם יש פנייה החוצה: טעינה או חיפוש לפי מספר רכב (נשלח ל-data.gov.il, אתר המדינה), וקישורים שפותחים אתרי gov.il.</p>
       <p>סאפרי עשוי למחוק נתוני אתר שלא נעשה בהם שימוש זמן ארוך. הוספה למסך הבית מצמצמת זאת. את דוח התאונה כדאי לשמור כקובץ ולשלוח לעצמך.</p>
@@ -266,38 +287,58 @@ details ul{margin:6px 0;padding-right:20px}
 <nav id="drawer">
   <div class="dh"><div class="logo">🚗</div><div>הרכב שלי</div></div>
   <button class="mbanner" onclick="go('s-check')"><span style="font-size:34px">🔍</span><span>בדיקת רכב<small>הדרכה לבדיקה בעין, היסטוריה לפי מספר רכב, עיקולים ומשכונות</small></span></button>
-  <button class="mi" onclick="go('s-home')"><span class="e">🏠</span>מסך ראשי</button>
-  <button class="mi" onclick="go('s-settings')"><span class="e">⚙️</span>הגדרות והזנת פרטים</button>
-  <button class="mi" onclick="go('s-accident')"><span class="e">🆘</span><span>ממשק תאונה<small>צילום, סריקה, הגשה והפקת דוח</small></span></button>
+  <button class="mi" onclick="go('s-home')"><span class="e">🏠</span><span>כל הרכבים</span></button>
+  <div class="vh" id="mvh">
+    <div class="sub" id="mvname" style="padding:10px 18px 2px;font-weight:700;color:var(--ink)"></div>
+    <button class="mi" onclick="go('s-veh')"><span class="e">🚘</span>מסך הרכב וחידוש רישיון</button>
+    <button class="mi" onclick="go('s-svc')"><span class="e">🛠️</span><span>מעקב טיפולים<small>לפי קילומטראז' וסוג רכב</small></span></button>
+    <button class="mi" onclick="go('s-rem')"><span class="e">🔔</span><span>תזכורות<small>התראות ויומן</small></span></button>
+    <button class="mi" onclick="go('s-accident')"><span class="e">🆘</span><span>ממשק תאונה<small>צילום, סריקה, הגשה והפקת דוח</small></span></button>
+    <button class="mi" onclick="go('s-settings')"><span class="e">⚙️</span>הגדרות והזנת פרטים</button>
+  </div>
   <a class="mi" target="_blank" rel="noopener" href="https://www.gov.il/he/service/ownership-vehicles-transfer"><span class="e">🔁</span><span>העברת בעלות<small>נפתח באתר הממשלתי ↗</small></span></a>
   <button class="mi" onclick="go('s-fees')"><span class="e">🧾</span><span>אגרה, טסט ומכוני רישוי</span></button>
   <button class="mi" onclick="go('s-about')"><span class="e">ℹ️</span>על האפליקציה ופרטיות</button>
 </nav>
+<div id="veil2" onclick="closeSheet()"></div>
+<div id="sheet"><h2 id="sh-title"></h2>
+  <div id="sh-textw"><label>מה בוצע</label><input type="text" id="sh-text" placeholder="למשל: החלפת מגבים"></div>
+  <label>תאריך</label><input type="date" id="sh-date">
+  <label>קילומטראז' בעת הטיפול</label><input type="number" id="sh-km" inputmode="numeric">
+  <label>הערה (לא חובה)</label><input type="text" id="sh-note" placeholder="מוסך, עלות...">
+  <div class="btns" style="margin-top:14px"><button class="btn small" onclick="saveSheet()">שמירה</button><button class="btn small sec" onclick="closeSheet()">ביטול</button></div></div>
 <div id="toast"></div>
 
 <script>
 'use strict';
 var $=function(i){return document.getElementById(i)};
-var KEY='carapp_v1';
-var S=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+var KEY='carapp_v2',KEY1='carapp_v1';
+var DB=loadDB();
+var S=(DB.v.filter(function(x){return x.id===DB.cur})[0])||{};
+function loadDB(){
+  try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v)return d}catch(e){}
+  try{var o=JSON.parse(localStorage.getItem(KEY1));if(o&&Object.keys(o).length){o.id='v1';return{v:[o],cur:null}}}catch(e){}
+  return{v:[],cur:null};
+}
+function save(){if(S&&S.id){var k=DB.v.map(function(x){return x.id}).indexOf(S.id);if(k>=0)DB.v[k]=S}localStorage.setItem(KEY,JSON.stringify(DB))}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2800)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
 /* ---------- navigation ---------- */
 var TITLES={'s-home':'הרכב שלי','s-settings':'הגדרות','s-accident':'ממשק תאונה','a-safety':'בטיחות','a-photos':'צילום תמונות','a-docs':'סריקת מסמכים','a-details':'פרטי האירוע','a-submit':'הגשה לביטוח','a-report':'דוח אירוע','s-check':'בדיקת רכב','s-fees':'אגרה וטסט','s-about':'על האפליקציה'};
 var PARENT={'a-safety':'s-accident','a-photos':'s-accident','a-docs':'s-accident','a-details':'s-accident','a-submit':'s-accident','a-report':'s-accident','s-accident':'s-home','s-settings':'s-home','s-check':'s-home','s-fees':'s-home','s-about':'s-home'};
+TITLES['s-veh']='הרכב';TITLES['s-svc']='מעקב טיפולים';TITLES['s-rem']='תזכורות';
+['s-settings','s-accident','s-check','s-svc','s-rem'].forEach(function(k){PARENT[k]='s-veh'});PARENT['s-veh']='s-home';
 var cur='s-home';
 function show(id){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
   $(id).classList.add('on');cur=id;
-  $('title').textContent=TITLES[id]||'הרכב שלי';
+  $('title').textContent=id==='s-veh'?vname(S):(TITLES[id]||'הרכב שלי');
   $('back').style.display=id==='s-home'?'none':'block';
   $('hlogo').style.display=id==='s-home'?'flex':'none';
-  $('homeBanner').style.display=id==='s-home'?'block':'none';
+  $('homeBanner').style.display=id==='s-veh'?'block':'none';
   $('main').scrollTop=0;
-  if(id==='s-home')renderHome();
+  if(id==='s-home')renderHome();if(id==='s-veh')renderVeh();if(id==='s-svc')renderSvc();if(id==='s-rem')renderRem();
   if(id==='s-settings')fillSettings();
   if(id==='s-accident')renderCubes();
   if(id==='a-photos')renderThumbs('photos');
@@ -307,8 +348,8 @@ function show(id){
   if(id==='s-check'&&!$('visual').innerHTML)renderVisual();
   try{history.replaceState(null,'','#'+id)}catch(e){}
 }
-function goBack(){show(PARENT[cur]||'s-home')}
-function openMenu(){$('drawer').classList.add('on');$('veil').classList.add('on')}
+function goBack(){var p=PARENT[cur]||'s-home';if(p==='s-veh'&&!S.id)p='s-home';show(p)}
+function openMenu(){var vv=!!S.id&&cur!=='s-home';$('mvh').style.display=vv?'block':'none';$('mvname').textContent=vv?vname(S):'';$('drawer').classList.add('on');$('veil').classList.add('on')}
 function closeMenu(){$('drawer').classList.remove('on');$('veil').classList.remove('on')}
 function go(id){closeMenu();show(id)}
 
@@ -336,22 +377,23 @@ function calc(){
   var age15=first&&addYears(first,15)<=exp;
   return {exp:exp,left:left,open:open,toOpen:toOpen,test:test,age15:age15};
 }
-function renderHome(){
+function renderVeh(){
   var c=calc(),h='';
   var name=S.name||'הרכב שלי';
   if(!c){
     h+='<div class="card hero"><div class="big">ברוך הבא 👋</div><div class="sub">כדי לראות כאן מתי לחדש את הרישיון, אם צריך טסט ומה הצעדים, מזינים את פרטי הרכב פעם אחת. אפשר גם לטעון אותם אוטומטית לפי מספר הרכב.</div><button class="btn" style="margin-top:12px" onclick="show(\'s-settings\')">הזנת פרטי הרכב</button></div>';
-    h+=staticInfo();$('s-home').innerHTML=h;setPay(null);return;
+    h+=staticInfo();$('s-veh').innerHTML=h;setPay(null);return;
   }
   var st,cls;
   if(c.left<0){st='הרישיון פג לפני '+dayW(-c.left)+'. אסור לנהוג ברכב.';cls='bad'}
   else if(c.toOpen>0){st='עוד '+dayW(c.left)+' לפקיעת הרישיון. התשלום נפתח בעוד '+dayW(c.toOpen)+'.';cls='ok'}
   else {st='אפשר לשלם עכשיו. נשארו '+dayW(c.left)+' לפקיעת הרישיון.';cls=c.left<=14?'bad':'warn'}
   h+='<div class="card hero"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+esc(name)+'</b>'+plateHtml(S.plate)+'</div>'+(S.model?'<div class="sub" style="margin-top:4px">'+esc(S.model)+'</div>':'')+'<div class="big">'+st+'</div><div class="sub">תוקף הרישיון עד '+fd(c.exp)+'</div></div>';
+  h+=vehNav()+alertsHtml(S);
   h+='<div class="grid">';
   h+='<div class="tile '+(c.toOpen<=0&&c.left>=0?'warn':'')+'"><b>חלון חידוש</b><div class="v">'+fd(c.open)+'</div><div class="s">עד '+fd(c.exp)+'. אפשר לשלם עד 60 יום לפני הפקיעה.</div></div>';
   h+='<div class="tile '+(c.test.need===true?'warn':c.test.need===false?'ok':'')+'"><b>טסט</b><div class="v">'+c.test.txt+'</div><div class="s">'+c.test.sub+(S.lastTest?' טסט אחרון: '+fd(pd(S.lastTest))+'.':'')+'</div></div>';
-  h+='<div class="tile"><b>אגרת רישוי</b><div class="v">לפי קבוצת מחיר</div><div class="s">הסכום המדויק במערכת הממשלתית. <a href="#" onclick="go(\'s-fees\');return false" style="color:var(--red)">ללוח האגרות</a></div></div>';
+  var fe=feeEst(S);h+='<div class="tile"><b>אגרת רישוי</b><div class="v">'+(fe?'כ-'+fe.toLocaleString('he-IL')+' ₪':'לפי קבוצת מחיר')+'</div><div class="s">'+(fe?'אומדן לפי טבלת 2026. ':'')+'הסכום המדויק במערכת הממשלתית. <a href="#" onclick="go(\'s-fees\');return false" style="color:var(--red)">ללוח האגרות</a></div></div>';
   var ins=pd(S.ins),ic='',iv='לא הוזן',is='הזן בהגדרות';
   if(ins){var il=dd(ins,today());iv=fd(ins);if(il<0){ic='bad';is='פג לפני '+dayW(-il)}else if(il<=30){ic='warn';is='עוד '+dayW(il)+'. נדרש בתוקף לתשלום האגרה ולטסט.'}else{ic='ok';is='בתוקף, עוד '+dayW(il)}}
   h+='<div class="tile '+ic+'"><b>ביטוח חובה</b><div class="v">'+iv+'</div><div class="s">'+is+'</div></div>';
@@ -370,8 +412,8 @@ function renderHome(){
   items.forEach(function(it){
     h+='<div class="row '+it[1]+'"><input type="checkbox" '+(ck[it[0]]?'checked':'')+' onchange="tick(\''+it[0]+'\',this.checked)"><div class="t">'+it[2]+' <span class="pill">'+(it[1]==='req'?'נדרש':'אם רלוונטי')+'</span></div><button class="q" onclick="bub(\'b-'+it[0]+'\')">?</button></div><div class="bub" id="b-'+it[0]+'">'+it[3]+'</div>';
   });
-  h+=staticInfo();
-  $('s-home').innerHTML=h;
+  h+=regCard(S);h+=staticInfo();
+  $('s-veh').innerHTML=h;
   setPay(c);
 }
 function setPay(c){
@@ -399,13 +441,13 @@ function tick(k,v){S.ck=S.ck||{};S.ck[S.expiry]=S.ck[S.expiry]||{};S.ck[S.expiry
 
 /* ---------- settings ---------- */
 function fillSettings(){
-  $('f-name').value=S.name||'';$('f-plate').value=S.plate||'';$('f-expiry').value=S.expiry||'';$('f-lasttest').value=S.lastTest||'';$('f-firstreg').value=S.firstReg||'';$('f-usage').value=S.usage||'private';$('f-ins').value=S.ins||'';$('f-insco').value=S.insco||'';$('f-phone').value=S.phone||'';$('f-owner').value=S.owner||'';$('loadMsg').innerHTML='';
+  $('f-name').value=S.name||'';$('f-plate').value=S.plate||'';$('f-expiry').value=S.expiry||'';$('f-lasttest').value=S.lastTest||'';$('f-firstreg').value=S.firstReg||'';$('f-usage').value=S.usage||'private';$('f-ins').value=S.ins||'';$('f-insco').value=S.insco||'';$('f-phone').value=S.phone||'';$('f-owner').value=S.owner||'';$('f-fuel').value=S.fuel||'auto';$('f-belt').value=S.belt||'unknown';var kp=kmPoints(S).pop();$('f-km').value=kp?kp.km:'';$('loadMsg').innerHTML='';
 }
 function saveSettings(){
-  S.name=$('f-name').value.trim();S.plate=$('f-plate').value.replace(/\D/g,'');S.expiry=$('f-expiry').value;S.lastTest=$('f-lasttest').value;S.firstReg=$('f-firstreg').value;S.usage=$('f-usage').value;S.ins=$('f-ins').value;S.insco=$('f-insco').value.trim();S.phone=$('f-phone').value.trim();S.owner=$('f-owner').value.trim();
-  save();toast('נשמר');show('s-home');
+  S.name=$('f-name').value.trim();S.plate=$('f-plate').value.replace(/\D/g,'');S.expiry=$('f-expiry').value;S.lastTest=$('f-lasttest').value;S.firstReg=$('f-firstreg').value;S.usage=$('f-usage').value;S.ins=$('f-ins').value;S.insco=$('f-insco').value.trim();S.phone=$('f-phone').value.trim();S.owner=$('f-owner').value.trim();S.fuel=$('f-fuel').value;S.belt=$('f-belt').value;
+  var kv_=$('f-km').value,lp=kmPoints(S).pop();if(kv_!==''&&(!lp||+kv_!==lp.km)){var dn=iso(today());S.km=(S.km||[]).filter(function(r){return r.d!==dn});S.km.push({d:dn,km:+kv_})}
+  save();toast('נשמר');show('s-veh');
 }
-function wipe(){if(confirm('למחוק את כל הנתונים מהטלפון? כולל פרטי הרכב ונתוני התאונה.')){localStorage.removeItem(KEY);S={};idbClear();fillSettings();toast('נמחק');show('s-home')}}
 
 /* ---------- registry (data.gov.il) ---------- */
 var API='https://data.gov.il/api/3/action/datastore_search';
@@ -436,7 +478,14 @@ function loadFromRegistry(){
     if(fr)$('f-firstreg').value=fr;
     S._model=[a.tozeret_nm,a.kinuy_mishari||a.degem_nm,a.shnat_yitzur].filter(Boolean).join(' ');
     if(/השכר|ליסינג|החכר/.test(a.baalut||''))$('f-usage').value='rental';
-    $('loadMsg').innerHTML='<div class="note bl">נטען מהמאגר: '+esc(S._model)+'. תוקף רישיון '+esc(a.tokef_dt||'')+'. בדוק שהתאריכים נכונים ולחץ שמירה. תאריך העלייה לכביש עשוי להיות משוער (חודש).</div>';
+    $('loadMsg').innerHTML='<div class="note bl">נטען מהמאגר: '+esc(S._model)+'. תוקף רישיון '+esc(a.tokef_dt||'')+'. טוען פרטים נוספים<span class="spin" style="border-color:#0003;border-top-color:#124"></span></div>';
+    var rk=regKmReading(a,h);
+    return extra(a).then(function(r){
+      r.at=iso(today());S.reg=r;
+      if(rk){S.km=(S.km||[]).filter(function(x){return !x.reg}).concat([rk]);var lp=kmPoints(S).pop();$('f-km').value=lp.km}
+      S._model=S._model;S.plate=p;S.expiry=$('f-expiry').value;S.lastTest=$('f-lasttest').value;S.firstReg=$('f-firstreg').value;S.model=S._model;save();
+      $('loadMsg').innerHTML='<div class="note bl">נטען מהמאגר: '+esc(S._model)+'. תוקף רישיון '+esc(a.tokef_dt||'')+(rk?'. קילומטראז\' בטסט האחרון: '+fmtKm(rk.km):'')+'. נטענו גם פרטים מורחבים'+(r.wltp?'':' (חלקיים, אין נתוני דגם מורחבים)')+'. בדוק שהתאריכים נכונים ולחץ שמירה. תאריך העלייה לכביש עשוי להיות משוער (חודש).</div>';
+    });
   }).catch(function(e){
     $('loadMsg').innerHTML='<div class="note">לא הצלחתי להגיע למאגר (אין חיבור או שהאתר לא זמין). אפשר להזין ידנית ולנסות שוב אחר כך.</div>';
   }).then(function(){b.disabled=false;b.textContent='טען פרטים ממאגר משרד התחבורה'});
@@ -472,6 +521,7 @@ function doCheck(){
     } else html+='<div class="note">לא נמצא רכב עם מספר זה בשלושת המאגרים (פעילים, לא פעילים, ביטול סופי). המאגרים מכסים רכב פרטי ומסחרי קל משנת 1996. ייתכן שמדובר ברכב אחר (אופנוע, משאית) או במספר שגוי.</div>';
     html+='<div class="note bl" style="margin-top:10px">ההיסטוריה כאן חלקית: אין בה תאונות, עיקולים או משכונות. מומלץ לבדוק גם במכון בדיקה עצמאי.</div>';
     $('cRes').innerHTML=html;
+    if(a)extra(a).then(function(r){r.at=iso(today());$('cRes').insertAdjacentHTML('beforeend',regCard({reg:r,usage:'private',fuel:'auto'}))});
   }).catch(function(){
     $('cRes').innerHTML='<div class="note">לא הצלחתי להגיע לנתוני משרד התחבורה (אין חיבור או שהאתר לא זמין). נסה שוב מאוחר יותר.</div>';
   }).then(function(){b.disabled=false;b.textContent='חפש'});
@@ -498,8 +548,9 @@ function db(){
   _db=new Promise(function(res,rej){var r=indexedDB.open('carapp',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});
   return _db;
 }
-function idbGet(k){return db().then(function(d){return new Promise(function(res,rej){var q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
-function idbSet(k,v){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+function K(k){return(S&&S.id&&S.id!=='v1')?k+'@'+S.id:k}
+function idbGet(k){return db().then(function(d){return new Promise(function(res,rej){var q=d.transaction('kv').objectStore('kv').get(K(k));q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbSet(k,v){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,K(k));t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
 function idbClear(){return db().then(function(d){var t=d.transaction('kv','readwrite');t.objectStore('kv').clear()}).catch(function(){})}
 
 /* ---------- accident ---------- */
@@ -684,10 +735,296 @@ function shareDocs(){
 /* override report button to use share/save */
 document.addEventListener('DOMContentLoaded',function(){$('repBtn').onclick=reportAction});
 
+/* ================= v2: vehicles ================= */
+function vname(v){return (v&&(v.name||v.model))||(v&&v.plate?fmtPlate(v.plate):'רכב חדש')}
+function selectVeh(id){var v=DB.v.filter(function(x){return x.id===id})[0];if(!v)return;S=v;DB.cur=id;save();show('s-veh')}
+function addVeh(){var v={id:'v'+Date.now().toString(36)};DB.v.push(v);S=v;DB.cur=v.id;save();show('s-settings')}
+function delVeh(){
+  if(!S.id)return;
+  if(!confirm('למחוק את הרכב הזה מהטלפון? כולל התמונות, המסמכים, יומן הטיפולים ופרטי התאונה שלו.'))return;
+  var id=S.id;Promise.all([idbSet('photos',[]),idbSet('docs',[])]).catch(function(){});
+  DB.v=DB.v.filter(function(x){return x.id!==id});DB.cur=null;S={};save();toast('הרכב נמחק');show('s-home');
+}
+function vehAlerts(v){
+  var out=[],t=today();
+  function dl(lbl,ds,pay){var d=pd(ds);if(!d)return;var l=dd(d,t);
+    if(l<0)out.push({lvl:'bad',txt:lbl+' פג לפני '+dayW(-l),go:'s-rem'});
+    else if(l<=7)out.push({lvl:'bad',txt:lbl+' פג בעוד '+dayW(l)+(pay?'. '+pay:''),go:'s-rem'});
+    else if(l<=30)out.push({lvl:'warn',txt:lbl+' פג בעוד '+dayW(l)+(pay?'. '+pay:''),go:'s-rem'});}
+  dl('רישיון הרכב',v.expiry,'הגיע הזמן לשלם אגרה ולקבוע טסט');
+  dl('ביטוח חובה',v.ins,'');
+  var und=[];
+  svcRows(v).forEach(function(r){
+    if(r.st==='over')out.push({lvl:'bad',txt:'טיפול באיחור: '+r.it.n,go:'s-svc'});
+    else if(r.st==='soon'&&r.L)out.push({lvl:'warn',txt:'טיפול מתקרב: '+r.it.n+(r.remKm!=null?' (בעוד כ-'+fmtKm(Math.max(0,r.remKm))+' ק"מ)':''),go:'s-svc'});
+    else if(r.st==='soon')und.push(r);
+  });
+  if(und.length)out.push({lvl:'warn',txt:und.length+' טיפולים שלא תועדו מתקרבים לציון דרך ('+und.slice(0,2).map(function(r){return r.it.n}).join(', ')+(und.length>2?' ועוד':'')+'). כדאי לתעד מה כבר בוצע',go:'s-svc'});
+  return out;
+}
+function fmtKm(n){return Math.round(n).toLocaleString('he-IL')}
+function alertsHtml(v){
+  var a=vehAlerts(v);if(!a.length)return'';
+  return a.slice(0,4).map(function(x){return '<button class="alr '+x.lvl+'" onclick="show(\''+x.go+'\')">'+(x.lvl==='bad'?'⚠️ ':'🔔 ')+esc(x.txt)+'</button>'}).join('')+(a.length>4?'<div class="sub" style="margin:-4px 2px 10px">ועוד '+(a.length-4)+' בלשונית התזכורות.</div>':'');
+}
+function renderHome(){
+  var h='';
+  if(!DB.v.length){
+    h+='<div class="card hero"><div class="big">ברוך הבא 👋</div><div class="sub">כאן יופיעו כל הרכבים שלך. לכל רכב יש עולם משלו: מועדי חידוש רישיון, מעקב טיפולים, תזכורות, ממשק תאונה ובדיקת רכב. מוסיפים רכב לפי מספר רכב והפרטים נטענים אוטומטית ממאגר משרד התחבורה.</div><button class="btn" style="margin-top:12px" onclick="addVeh()">➕ הוספת רכב</button></div>';
+  } else {
+    h+='<h2>הרכבים שלי</h2>';
+    DB.v.forEach(function(v){
+      var al=vehAlerts(v),exp=pd(v.expiry),st='לא הוזן תוקף רישיון',cls='';
+      if(exp){var l=dd(exp,today());st=l<0?'הרישיון פג לפני '+dayW(-l):'רישיון עד '+fd(exp)+' ('+dayW(l)+')';cls=l<0||l<=14?'bad':l<=60?'warn':'ok'}
+      var bad=al.filter(function(x){return x.lvl==='bad'}).length;
+      h+='<button class="vcard '+cls+'" onclick="selectVeh(\''+v.id+'\')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+esc(vname(v))+'</b>'+(v.plate?plateHtml(v.plate):'')+'</div>'+(v.model&&v.name?'<div class="sub">'+esc(v.model)+'</div>':'')+'<div class="sub" style="margin-top:6px">'+st+'</div>'+(al.length?'<div class="vbadge '+(bad?'bad':'warn')+'">'+(bad?'⚠️':'🔔')+' '+al.length+' '+(al.length===1?'התראה':'התראות')+'</div>':'')+'</button>';
+    });
+    h+='<button class="btn sec" style="margin-top:4px" onclick="addVeh()">➕ הוספת רכב</button>';
+  }
+  h+='<h2 style="margin-top:18px">קישורים רשמיים (gov.il)</h2>'+lk('חידוש רישיון רכב','https://www.gov.il/he/service/car_licence_renewal')+lk('העברת בעלות','https://www.gov.il/he/service/ownership-vehicles-transfer')+lk('מכוני רישוי מורשים','https://www.gov.il/he/Departments/DynamicCollectors/licensing-institutes')+lk('בירור ריקול','https://www.gov.il/he/service/recall-vehicle');
+  $('s-home').innerHTML=h;
+}
+function vehNav(){
+  var N=[['s-svc','🛠️','מעקב טיפולים','לפי ק"מ'],['s-rem','🔔','תזכורות','יומן והתראות'],['s-accident','🆘','ממשק תאונה','צילום והגשה'],['s-check','🔍','בדיקת רכב','הדרכה והיסטוריה'],['s-settings','⚙️','הגדרות','פרטי הרכב']];
+  return '<div class="cubes" style="margin:12px 0">'+N.map(function(n){return '<button class="cube" style="min-height:96px" onclick="show(\''+n[0]+'\')"><span class="e">'+n[1]+'</span><b>'+n[2]+'</b><small>'+n[3]+'</small></button>'}).join('')+'</div>';
+}
+
+/* ---------- fuel / km / service ---------- */
+function fuelOf(v){
+  if(v.fuel&&v.fuel!=='auto')return v.fuel;
+  var f=(v.reg&&v.reg.fuel)||'';
+  if(/חשמל\//.test(f)||/היבריד|היברידי|פלאג/.test(f))return'hybrid';
+  if(/חשמל/.test(f))return'ev';
+  if(/דיזל|סולר/.test(f))return'diesel';
+  if(/גפמ|גז/.test(f))return'lpg';
+  return'petrol';
+}
+var FUEL_HE={petrol:'בנזין',diesel:'דיזל',hybrid:'היברידי',ev:'חשמלי',lpg:'גז'};
+function kmPoints(v){
+  var p=(v.km||[]).filter(function(r){return pd(r.d)&&r.km>=0}).sort(function(a,b){return pd(a.d)-pd(b.d)});
+  return p;
+}
+function kmInfo(v){
+  var p=kmPoints(v),t=today(),last=p[p.length-1],perYear=15000,basis='ברירת מחדל (15,000 ק"מ בשנה)';
+  var pts=p.slice();
+  var fr=pd(v.firstReg);
+  if(pts.length&&fr&&dd(pd(pts[0].d),fr)>180&&pts[0].km>0)pts.unshift({d:v.firstReg,km:0,derived:1});
+  if(pts.length>=2){
+    var a=pts[0],b=pts[pts.length-1],days=dd(pd(b.d),pd(a.d));
+    if(days>=30){perYear=Math.min(40000,Math.max(3000,(b.km-a.km)/days*365));basis=a.derived?'ממוצע מאז העלייה לכביש':'לפי עדכוני הקילומטראז\' שלך והמאגר'}
+  }
+  var perDay=perYear/365,cur=null,est=false;
+  if(last){var gap=Math.max(0,dd(t,pd(last.d)));cur=last.km+(gap>3?perDay*gap:0);est=gap>3;}
+  return {perYear:perYear,perDay:perDay,basis:basis,cur:cur,est:est,last:last};
+}
+var SVC=[
+ {k:'oil',n:'שמן מנוע ומסנן שמן',e:'🛢️',km:15000,mo:12,not:['ev']},
+ {k:'cab',n:'מסנן מזגן (מסנן אבקנים)',e:'🌬️',km:15000,mo:12},
+ {k:'brk',n:'בדיקת בלמים (רפידות ודיסקים)',e:'🛑',km:15000,mo:12},
+ {k:'tire',n:'בדיקת צמיגים והחלפת מקומות',e:'🛞',km:10000,mo:null},
+ {k:'air',n:'מסנן אוויר למנוע',e:'🌀',km:30000,mo:24,not:['ev']},
+ {k:'dfuel',n:'מסנן סולר',e:'⛽',km:30000,mo:null,only:['diesel']},
+ {k:'plug',n:'מצתים',e:'⚡',km:60000,mo:null,only:['petrol','hybrid','lpg']},
+ {k:'gear',n:'שמן גיר',e:'⚙️',km:60000,mo:null,not:['ev']},
+ {k:'belt',n:'רצועת תזמון (טיפול גדול)',e:'⛓️',km:90000,mo:72,not:['ev'],belt:1},
+ {k:'bfl',n:'נוזל בלמים',e:'💧',km:null,mo:24},
+ {k:'cool',n:'נוזל קירור',e:'🧊',km:null,mo:60},
+ {k:'bat',n:'בדיקת מצבר 12V',e:'🔋',km:null,mo:12}
+];
+function itemsFor(v){
+  var f=fuelOf(v);
+  return SVC.filter(function(i){
+    if(i.only&&i.only.indexOf(f)<0)return false;
+    if(i.not&&i.not.indexOf(f)>=0)return false;
+    if(i.belt&&v.belt==='chain')return false;
+    return true;
+  });
+}
+function lastLog(v,k){
+  var a=((v.log||[]).filter(function(x){return x.k===k}));
+  a.sort(function(x,y){return pd(y.d)-pd(x.d)||(y.km||0)-(x.km||0)});return a[0];
+}
+function addMonths(d,n){var x=new Date(d);x.setMonth(x.getMonth()+n);return x}
+function svcRows(v){
+  var ki=kmInfo(v),t=today(),rows=[];
+  itemsFor(v).forEach(function(it){
+    var L=lastLog(v,it.k),r={it:it,L:L,st:'unk',remKm:null,remDays:null,dueDate:null,dueKm:null,estDate:null,sug:null};
+    if(L){
+      if(it.km&&L.km!=null){r.dueKm=L.km+it.km}
+      if(it.mo){r.dueDate=addMonths(pd(L.d),it.mo);r.remDays=dd(r.dueDate,t)}
+      if(r.dueKm!=null&&ki.cur!=null)r.remKm=r.dueKm-ki.cur;
+      var over=(r.remKm!=null&&r.remKm<0)||(r.remDays!=null&&r.remDays<0);
+      var soon=(r.remKm!=null&&r.remKm<=2000)||(r.remDays!=null&&r.remDays<=30);
+      r.st=over?'over':soon?'soon':'ok';
+    } else if(ki.cur!=null&&it.km){
+      r.sug=Math.ceil((ki.cur+1)/it.km)*it.km;r.remKm=r.sug-ki.cur;r.dueKm=r.sug;
+      if(it.belt&&ki.cur>=it.km){r.st='chk'}
+      else r.st=r.remKm<=2000?'soon':'unk';
+    }
+    if(r.dueKm!=null&&r.remKm!=null&&r.remKm>2000&&ki.perDay>0&&ki.last){r.estDate=addDays(t,Math.round((r.remKm-2000)/ki.perDay))}
+    rows.push(r);
+  });
+  return rows;
+}
+function renderSvc(){
+  var v=S,ki=kmInfo(v),h='',rows=svcRows(v);
+  h+='<div class="note bl">האינטרוולים כאן הם הנחיה כללית לפי סוג הרכב והדלק, לא לוח הטיפולים הרשמי של היצרן לדגם שלך. ספר הרכב והיצרן קובעים. אפשר לתעד כל טיפול ולקבל תזכורת 2,000 ק"מ לפני הטיפול הבא.</div>';
+  h+='<div class="card"><b>קילומטראז\'</b><div class="big" style="margin:6px 0 2px">'+(ki.cur!=null?(ki.est?'כ-':'')+fmtKm(ki.cur)+' ק"מ':'לא הוזן')+'</div><div class="sub">'+(ki.last?'קריאה אחרונה: '+fmtKm(ki.last.km)+' ק"מ ב-'+fd(pd(ki.last.d))+(ki.last.reg?' (מהמאגר, בטסט האחרון)':'')+'. '+(ki.est?'הערכה להיום לפי '+Math.round(ki.perYear).toLocaleString('he-IL')+' ק"מ בשנה ('+ki.basis+').':''):'הזן את הקילומטראז\' מהמונה כדי לקבל חישוב. טעינה לפי מספר רכב מכניסה את הקריאה מהטסט האחרון.')+'</div>'+
+    '<label>עדכון קילומטראז\' מהמונה</label><div style="display:flex;gap:8px"><input type="number" id="km-in" inputmode="numeric" placeholder="למשל 87500"><button class="btn small" onclick="addKm()">עדכון</button></div></div>';
+  h+='<div class="card sub">דלק: <b>'+FUEL_HE[fuelOf(v)]+'</b>'+(v.belt==='chain'?' · שרשרת תזמון':v.belt==='belt'?' · רצועת תזמון':'')+'. אפשר לשנות בהגדרות.</div>';
+  var lab={ok:'תקין',soon:'מתקרב',over:'באיחור',unk:'לא תועד',chk:'כדאי לבדוק'},cl={ok:'ok',soon:'warn',over:'bad',unk:'',chk:'warn'};
+  rows.forEach(function(r){
+    var s='';
+    if(r.L){s+='בוצע ב-'+fd(pd(r.L.d))+(r.L.km!=null?' ב-'+fmtKm(r.L.km)+' ק"מ':'')+'. ';
+      if(r.dueKm!=null)s+='הבא ב-'+fmtKm(r.dueKm)+' ק"מ'+(r.remKm!=null?' ('+(r.remKm<0?'באיחור של '+fmtKm(-r.remKm):'בעוד '+fmtKm(r.remKm))+')':'')+'. ';
+      if(r.dueDate)s+='או עד '+fd(r.dueDate)+'. ';
+    } else {
+      s+='לא תועד. ';
+      if(r.sug)s+=(r.st==='chk'?'הקילומטראז\' כבר עבר את '+fmtKm(r.it.km)+' ולא ידוע אם בוצע, כדאי לבדוק במסמכים. ':'לפי הקילומטראז\' הנוכחי, ציון הדרך הקרוב: '+fmtKm(r.sug)+' ק"מ (בעוד '+fmtKm(r.remKm)+'). ');
+    }
+    s+='<span style="color:var(--mut)">אינטרוול כללי: '+[r.it.km?fmtKm(r.it.km)+' ק"מ':'',r.it.mo?(r.it.mo%12===0?(r.it.mo/12===1?'שנה':r.it.mo/12+' שנים'):r.it.mo+' חודשים'):''].filter(Boolean).join(' או '||'')+'</span>';
+    h+='<div class="svc '+cl[r.st]+'"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:26px">'+r.it.e+'</span><div style="flex:1"><b>'+r.it.n+'</b> <span class="pill">'+lab[r.st]+'</span></div></div><div class="sub" style="margin:6px 0 8px">'+s+'</div><button class="btn small sec" onclick="openSheet(\''+r.it.k+'\')">סימון כבוצע</button></div>';
+  });
+  var lg=(v.log||[]).slice().sort(function(a,b){return pd(b.d)-pd(a.d)});
+  h+='<h2 style="margin-top:14px">יומן טיפולים</h2>';
+  if(!lg.length)h+='<div class="sub">עוד לא תועדו טיפולים.</div>';
+  lg.forEach(function(x){var nm=x.k==='other'?(x.t||'טיפול אחר'):(SVC.filter(function(i){return i.k===x.k})[0]||{n:x.k}).n;
+    h+='<div class="row info"><div class="t"><b>'+esc(nm)+'</b><br><span class="sub">'+fd(pd(x.d))+(x.km!=null?' · '+fmtKm(x.km)+' ק"מ':'')+(x.note?' · '+esc(x.note):'')+'</span></div><button class="q" style="background:#fff" onclick="delLog('+x.id+')">✕</button></div>'});
+  h+='<button class="btn sec" style="margin-top:8px" onclick="openSheet(\'other\')">+ תיעוד טיפול אחר (טקסט חופשי)</button>';
+  $('s-svc').innerHTML=h;
+}
+function addKm(){
+  var n=parseInt($('km-in').value,10);if(!(n>=0)){toast('הזן מספר');return}
+  S.km=(S.km||[]);var last=kmPoints(S).pop();
+  if(last&&n<last.km&&!confirm('הקילומטראז\' נמוך מהקריאה הקודמת ('+fmtKm(last.km)+'). לשמור בכל זאת?'))return;
+  var d=iso(today());S.km=S.km.filter(function(r){return r.d!==d});S.km.push({d:d,km:n});save();toast('עודכן');renderSvc();
+}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+var sheetKey=null;
+function openSheet(k){
+  sheetKey=k;var ki=kmInfo(S),it=SVC.filter(function(i){return i.k===k})[0];
+  $('sh-title').textContent=k==='other'?'תיעוד טיפול אחר':it.n;
+  $('sh-textw').style.display=k==='other'?'block':'none';$('sh-text').value='';
+  $('sh-date').value=iso(today());$('sh-km').value=ki.cur!=null?Math.round(ki.cur):'';$('sh-note').value='';
+  $('sheet').classList.add('on');$('veil2').classList.add('on');
+}
+function closeSheet(){$('sheet').classList.remove('on');$('veil2').classList.remove('on')}
+function saveSheet(){
+  var d=$('sh-date').value,km=$('sh-km').value===''?null:parseInt($('sh-km').value,10);
+  if(!pd(d)){toast('בחר תאריך');return}
+  if(sheetKey==='other'&&!$('sh-text').value.trim()){toast('כתוב מה בוצע');return}
+  S.log=S.log||[];S.log.push({id:Date.now(),k:sheetKey,d:d,km:km,note:$('sh-note').value.trim(),t:sheetKey==='other'?$('sh-text').value.trim():undefined});
+  if(km!=null){var last=kmPoints(S).pop();if(!last||pd(d)>=pd(last.d)){S.km=(S.km||[]).filter(function(r){return r.d!==d});S.km.push({d:d,km:km})}}
+  save();closeSheet();toast('נשמר ביומן');renderSvc();
+}
+function delLog(id){if(confirm('למחוק את הרישום?')){S.log=(S.log||[]).filter(function(x){return x.id!==id});save();renderSvc()}}
+
+/* ---------- fee estimate ---------- */
+var FEE={1:[849,972,1109,1266],2:[1076,1230,1404,1610],3:[1297,1487,1698,1941],4:[1422,1674,1968,2315],5:[1490,1802,2184,2651],6:[1585,2117,2823,3764],7:[1840,2627,3753,5364]};
+function feeEst(v){
+  var r=v.reg;if(!r||!r.feeGroup||!FEE[r.feeGroup]||fuelOf(v)==='ev'||v.usage==='rental')return null;
+  var y=+r.year;if(!y)return null;var i=y<=2016?0:y<=2020?1:y<=2023?2:3;return FEE[r.feeGroup][i];
+}
+
+/* ---------- reminders ---------- */
+function remEvents(v){
+  var ev=[],t=today(),pl=v.plate||'',nm=vname(v),fee=feeEst(v),k=0;
+  function add(key,d,title,desc){if(!d||d<t)return;ev.push({uid:'carhelper-'+(pl||v.id)+'-'+key,date:d,title:title+' · '+nm,desc:desc})}
+  var exp=pd(v.expiry);
+  if(exp){
+    var fd_=fee?' אומדן אגרה לפי טבלת 2026: כ-'+fee.toLocaleString('he-IL')+' ש"ח (הסכום המדויק במערכת הממשלתית).':'';
+    add('lic-open',addDays(exp,-60),'נפתח חלון תשלום אגרת רישוי','אפשר לשלם עד 60 יום לפני הפקיעה. פקיעה ב-'+fd(exp)+'.'+fd_);
+    add('lic-30',addDays(exp,-30),'חודש לפקיעת רישיון הרכב: לשלם אגרה ולקבוע טסט','תוקף הרישיון עד '+fd(exp)+'. חובה לשלם אגרה לפני הטסט ולוודא ביטוח חובה בתוקף.'+fd_);
+    add('lic-7',addDays(exp,-7),'שבוע לפקיעת רישיון הרכב','תוקף עד '+fd(exp)+'. אם עוד לא שולם ולא בוצע טסט, זה הזמן.');
+    add('lic-0',exp,'היום פג תוקף רישיון הרכב','אסור לנהוג ברכב עם רישיון שפג.');
+  }
+  var ins=pd(v.ins);
+  if(ins){add('ins-30',addDays(ins,-30),'חודש לפקיעת ביטוח חובה','פקיעה ב-'+fd(ins)+'. ביטוח חובה בתוקף נדרש לתשלום האגרה ולטסט.');add('ins-7',addDays(ins,-7),'שבוע לפקיעת ביטוח חובה','פקיעה ב-'+fd(ins)+'.');add('ins-0',ins,'היום פג תוקף ביטוח חובה','')}
+  svcRows(v).forEach(function(r){
+    if(r.dueKm==null)return;
+    var d=r.estDate||(r.remKm!=null&&r.remKm<=2000?t:null);
+    if(r.dueDate&&(!d||r.dueDate<addDays(d,0)))d=addDays(r.dueDate,-30);
+    if(!d)return;if(d<t)d=t;
+    add('svc-'+r.it.k+'-'+r.dueKm,d,'טיפול מתקרב: '+r.it.n,'לפי החישוב, '+(r.dueKm?'בסביבות '+fmtKm(r.dueKm)+' ק"מ':'')+'. תאריך משוער לפי קצב הנסיעה. האינטרוול הוא הנחיה כללית ולא לוח היצרן.');
+  });
+  ev.sort(function(a,b){return a.date-b.date});return ev;
+}
+function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function icsFold(line){
+  var enc=new TextEncoder(),out=[],cur='',n=0;
+  Array.from(line).forEach(function(ch){var b=enc.encode(ch).length;if(n+b>73){out.push(cur);cur=' '+ch;n=1+b}else{cur+=ch;n+=b}});out.push(cur);return out.join('\r\n');
+}
+function ymd(d){return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)}
+function buildIcs(evs){
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//car-helper//HE','CALSCALE:GREGORIAN'];
+  var st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  evs.forEach(function(e){
+    L.push('BEGIN:VEVENT','UID:'+e.uid+'@car-helper','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+ymd(e.date),'DTEND;VALUE=DATE:'+ymd(addDays(e.date,1)),'SUMMARY:'+icsEsc('🚗 '+e.title),'DESCRIPTION:'+icsEsc(e.desc),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.title),'TRIGGER:PT9H','END:VALARM','END:VEVENT');
+  });
+  L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n';
+}
+function exportIcs(which){
+  var evs=remEvents(S);if(which!=null&&which!=='all')evs=[evs[which]];if(!evs.length){toast('אין אירועים עתידיים');return}
+  var ics=buildIcs(evs),isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(isIOS){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);return}
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='car-reminders.ics';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);
+}
+function shareIcs(){
+  var evs=remEvents(S);if(!evs.length){toast('אין אירועים עתידיים');return}
+  var f=new File([buildIcs(evs)],'car-reminders.ics',{type:'text/calendar'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});else toast('השיתוף אינו נתמך כאן. השתמש בכפתור "הוספה ליומן"');
+}
+function renderRem(){
+  var v=S,h='',al=vehAlerts(v),ev=remEvents(v);
+  h+='<div class="note">אמת פשוטה: דפדפן באייפון לא יכול לשלוח התראות כשהאפליקציה סגורה בלי שרת, ואין לנו שרת. לכן יש שני מנגנונים: <b>1) התראות בתוך האפליקציה</b>, שמופיעות כשפותחים אותה. <b>2) אירועים עם התראה ביומן של האייפון</b>, שהם המנגנון היחיד שמתריע ברקע.</div>';
+  h+='<h2>מה דורש תשומת לב עכשיו</h2>';
+  h+=al.length?alertsHtml(v):'<div class="row opt"><div class="t">אין כרגע התראות פעילות 👌</div></div>';
+  h+='<div class="note bl">כללי התזכורת: טיפולים, 2,000 ק"מ לפני. רישיון, אגרה וביטוח: חלון תשלום נפתח (60 יום לפני), חודש לפני, שבוע לפני וביום הפקיעה.</div>';
+  h+='<h2 style="margin-top:14px">הוספה ליומן באייפון</h2>';
+  h+='<div class="btns"><button class="btn small" onclick="exportIcs(\'all\')">📅 הוספת הכל ליומן ('+ev.length+')</button><button class="btn small sec" onclick="shareIcs()">שיתוף כקובץ</button></div>';
+  h+='<div class="sub" style="margin:8px 2px">כל אירוע מוגדר כיום שלם עם התראה ב-09:00. לכל אירוע מזהה קבוע, כך שייבוא חוזר מעדכן ולא מכפיל (תלוי באפליקציית היומן). תאריכי טיפולים הם הערכה לפי קצב הנסיעה: אחרי עדכון קילומטראז\' כדאי לייצא שוב. הייצוא לא נבדק על אייפון אמיתי.</div>';
+  if(!ev.length)h+='<div class="sub">אין אירועים עתידיים. הזן תוקף רישיון, ביטוח וקילומטראז\' בהגדרות או במעקב הטיפולים.</div>';
+  ev.forEach(function(e,i){h+='<div class="row info"><div class="t"><b>'+esc(e.title.split(' · ')[0])+'</b><br><span class="sub">'+fd(e.date)+' · התראה ב-09:00</span></div><button class="btn small sec" onclick="exportIcs('+i+')">ליומן</button></div>'});
+  $('s-rem').innerHTML=h;
+}
+
+/* ---------- registry: extended details ---------- */
+RES.w='142afde2-6228-49f9-8a29-9b6c3a0cbe40';RES.tow='0866573c-40cd-4ca8-91d2-9dd2d7a492e5';
+function qf(res,f){
+  var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},15000);
+  var url=API+'?resource_id='+res+'&limit=30&filters='+encodeURIComponent(JSON.stringify(f));
+  return fetch(url,{signal:ctl.signal}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http');return r.json()}).then(function(j){return j.success?(j.result.records||[]):[]}).catch(function(){return[]});
+}
+var SAFE=[['abs_ind','ABS'],['bakarat_yatzivut_ind','בקרת יציבות'],['matzlemat_reverse_ind','מצלמת רוורס'],['bakarat_stiya_menativ_ind','התראת סטייה מנתיב'],['nitur_merhak_milfanim_ind','ניטור מרחק מלפנים'],['zihuy_holchey_regel_ind','זיהוי הולכי רגל'],['zihuy_beshetah_nistar_ind','זיהוי שטח מת'],['hayshaney_lahatz_avir_batzmigim_ind','חיישני לחץ אוויר בצמיגים'],['zihuy_tamrurey_tnua_ind','זיהוי תמרורים'],['maarechet_ezer_labalam_ind','מערכת עזר לבלימה'],['teura_automatit_benesiya_kadima_ind','תאורה אוטומטית בנסיעה קדימה'],['blimat_hirum_lifnei_holhei_regel_ofanaim','בלימת חירום להולכי רגל ורוכבים']];
+function extra(a){
+  var wf={tozeret_cd:a.tozeret_cd,degem_cd:a.degem_cd,degem_nm:a.degem_nm,shnat_yitzur:a.shnat_yitzur};
+  return Promise.all([qf(RES.w,wf),q1(RES.tow,a.mispar_rechev).catch(function(){return[]})]).then(function(r){
+    var ws=r[0],w=ws.filter(function(x){return x.ramat_gimur===a.ramat_gimur})[0]||ws[0]||{},tw=r[1][0]||{};
+    var o={fuel:a.sug_delek_nm||w.delek_nm||'',year:a.shnat_yitzur,trim:a.ramat_gimur||'',engineCode:a.degem_manoa||'',vin:a.misgeret||'',color:a.tzeva_rechev||'',tireF:a.zmig_kidmi||'',tireR:a.zmig_ahori||'',owner:a.baalut||'',
+      cc:w.nefah_manoa||null,hp:w.koah_sus||null,weight:w.mishkal_kolel||null,drive:w.hanaa_nm||'',body:w.merkav||'',doors:w.mispar_dlatot||null,seats:w.mispar_moshavim||null,auto:w.automatic_ind==null?null:!!w.automatic_ind,airbags:w.mispar_kariot_avir||null,co2:w.CO2_WLTP||null,green:w.madad_yarok||null,pollGroup:a.kvutzat_zihum||w.kvutzat_zihum||null,feeGroup:w.kvuzat_agra_cd||null,towCap:w.kosher_grira_im_blamim||null,tow:tw.grira_nm||'',tech:w.technologiat_hanaa_nm||'',
+      safety:SAFE.filter(function(s){return w[s[0]]===1}).map(function(s){return s[1]}),wltp:!!w.degem_cd};
+    return o;
+  });
+}
+function regCard(v){
+  var r=v.reg;if(!r)return'';
+  var fe=feeEst(v);
+  var rows=kv('סוג דלק',r.fuel)+kv('נפח מנוע',r.cc?r.cc.toLocaleString('he-IL')+' סמ"ק':'')+kv('הספק',r.hp?r.hp+' כ"ס':'')+kv('תיבת הילוכים',r.auto==null?'':r.auto?'אוטומטית':'ידנית')+kv('הנעה',r.drive)+kv('סוג מרכב',r.body)+kv('דלתות / מושבים',(r.doors||r.seats)?[r.doors,r.seats].filter(Boolean).join(' / '):'')+kv('משקל כולל',r.weight?r.weight.toLocaleString('he-IL')+' ק"ג':'')+kv('כריות אוויר',r.airbags)+kv('צמיגים (קדמי / אחורי)',r.tireF?(r.tireF===r.tireR?r.tireF:r.tireF+' / '+r.tireR):'')+kv('צבע',r.color)+kv('קוד מנוע',r.engineCode)+kv('מספר שלדה',r.vin)+kv('סוג בעלות רשום',r.owner)+kv('גרירה',r.tow)+(r.towCap?kv('כושר גרירה מרבי',r.towCap.toLocaleString('he-IL')+' ק"ג'):'')+kv('פליטת CO2 (WLTP)',r.co2?r.co2+' גר\'/ק"מ':'')+kv('מדד ירוק',r.green)+kv('קבוצת זיהום',r.pollGroup)+kv('קבוצת אגרה במאגר',r.feeGroup);
+  if(fe)rows+='<div class="kv"><span>אומדן אגרת רישוי שנתית</span><span>כ-'+fe.toLocaleString('he-IL')+' ₪</span></div>';
+  var h='<h2 style="margin-top:6px">פרטי הרכב (ממאגר משרד התחבורה)</h2><div class="card">'+rows;
+  if(r.safety&&r.safety.length)h+='<div style="margin-top:8px"><b style="font-size:14px">ציוד בטיחות רשום</b><div style="margin-top:6px">'+r.safety.map(function(s){return '<span class="pill" style="margin:2px">'+s+'</span>'}).join(' ')+'</div></div>';
+  h+='<div class="sub" style="margin-top:8px">נטען ב-'+(r.at?fd(pd(r.at)):'')+'. '+(r.wltp?'':'לא נמצאו נתוני דגם מורחבים (נפח, הספק ועוד) לדגם זה. ')+(fe?'אומדן האגרה לפי טבלת האגרות מ-1.4.2026 לרכב פרטי, לפי קבוצת האגרה במאגר ושנת הייצור. זה אומדן בלבד, הסכום המחייב במערכת הממשלתית.':'')+'</div></div>';
+  return h;
+}
+function regKmReading(a,h){
+  if(!h||h.kilometer_test_aharon==null||!a.mivchan_acharon_dt)return null;
+  return {d:a.mivchan_acharon_dt.slice(0,10),km:Number(h.kilometer_test_aharon),reg:1};
+}
+
 /* ---------- init ---------- */
 (function(){
   var h=(location.hash||'').slice(1);
-  show(TITLES[h]?h:'s-home');
+  show(TITLES[h]&&(h==='s-home'||h==='s-fees'||h==='s-about'||S.id)?h:'s-home');
 })();
 </script>
 </body>
