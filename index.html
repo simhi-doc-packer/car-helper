@@ -107,11 +107,6 @@ details ul{margin:6px 0;padding-right:20px}
 .ms{border:0;border-radius:16px;background:#fff;box-shadow:0 1px 4px #00000012;padding:12px 4px;font-family:inherit;color:var(--ink);text-align:center;min-height:92px}
 .ms b{display:block;font-size:28px;line-height:1.1}.ms span{display:block;font-size:12.5px;color:var(--mut)}.ms small{display:block;margin-top:4px;font-size:13px;font-weight:700}
 .ms.ok{background:var(--green)}.ms.past{background:#fff;opacity:.85;border:1.5px dashed #e3b5b5}.ms.warn{background:#fff0c9}.ms.now{outline:2.5px solid #e0a800}
-.mgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.it{position:relative;background:#fff;border-radius:16px;box-shadow:0 1px 4px #00000012;padding:12px 8px 10px;text-align:center;min-height:128px;cursor:pointer}
-.it.warn{background:#fff0c9}
-.it .ie{font-size:30px}.it b{display:block;font-size:14.5px;margin-top:4px;line-height:1.25}.it span{display:block;font-size:13.5px;margin-top:4px;font-weight:700}.it small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
-.info{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:0;background:#cfe6ff;color:#124;font-weight:700;font-size:14px;padding:0;font-family:serif;font-style:italic}
 </style>
 </head>
 <body>
@@ -343,7 +338,7 @@ var cur='s-home';
 function show(id){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
   $(id).classList.add('on');cur=id;
-  $('title').textContent=id==='s-veh'?vname(S):id==='s-svm'?((itemList(S).filter(function(x){return x.k===curK})[0]||{n:'טיפול'}).n):(TITLES[id]||'הרכב שלי');
+  $('title').textContent=id==='s-veh'?vname(S):id==='s-svm'?('טיפול '+(curM/1000)+' אלף'):(TITLES[id]||'הרכב שלי');
   $('back').style.display=id==='s-home'?'none':'block';
   $('hlogo').style.display=id==='s-home'?'flex':'none';
   $('homeBanner').style.display=id==='s-veh'?'block':'none';
@@ -763,8 +758,8 @@ function vehAlerts(v){
     else if(l<=30)out.push({lvl:'warn',txt:lbl+' פג בעוד '+dayW(l)+(pay?'. '+pay:''),go:'s-rem'});}
   dl('רישיון הרכב',v.expiry,'הגיע הזמן לשלם אגרה ולקבוע טסט');
   dl('ביטוח חובה',v.ins,'');
-  var soonI=itemNext(v).filter(function(x){return x.left!=null&&x.left<=2000});
-  if(soonI.length)out.push({lvl:'warn',txt:'טיפול מתקרב (פחות מ-2,000 ק"מ): '+soonI.slice(0,3).map(function(x){return x.n+' ב-'+fmtKm(x.M)}).join(', ')+(soonI.length>3?' ועוד':''),go:'s-svc'});
+  var um=nextMs(v);
+  if(um&&um.left<=2000&&um.done<um.total)out.push({lvl:um.left<0?'bad':'warn',txt:'מתקרב טיפול '+fmtKm(um.M)+' ק"מ ('+(um.left<0?'עברת אותו':'בעוד כ-'+fmtKm(Math.max(0,um.left))+' ק"מ')+')',go:'s-svc'});
   return out;
 }
 function fmtKm(n){return Math.round(n).toLocaleString('he-IL')}
@@ -896,6 +891,22 @@ function nextMs(v){
   for(var i=0;i<MS_LIST.length;i++){var M=MS_LIST[i];if(M>=ki.cur-1){var c=msCount(v,M);return{M:M,left:M-ki.cur,done:c.done,total:c.total}}}
   return null;
 }
+function renderSvc(){
+  var v=S,ki=kmInfo(v),h='';ensureMs(v);
+  h+='<div class="note bl">הנחיה כללית לפי סוג הדלק, לא לוח הטיפולים של היצרן לדגם שלך. לפרטים מדויקים: ספר הרכב או המוסך.</div>';
+  h+='<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>קילומטראז\'</b><span style="font-size:18px;font-weight:800">'+(ki.cur!=null?(ki.est?'כ-':'')+fmtKm(ki.cur):'לא הוזן')+'</span></div>'+
+    '<div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="km-in" inputmode="numeric" placeholder="עדכון מהמונה"><button class="btn small" onclick="addKm()">עדכון</button></div>'+
+    '<div class="sub" style="margin-top:6px">התזכורת (2,000 ק"מ לפני) מחושבת לפי הקילומטראז\' האחרון שהזנת ומופיעה רק כשפותחים את האפליקציה.</div></div>';
+  h+='<h2>בחר טיפול</h2><div class="mgrid">';
+  var nx=nextMs(v);
+  MS_LIST.forEach(function(M){
+    var c=msCount(v,M),cl=c.done===c.total?'ok':(ki.cur!=null&&M<ki.cur-1)?'past':(nx&&nx.M===M)?'warn now':'';
+    h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(M/1000)+'</b><span>אלף ק"מ</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small></button>';
+  });
+  h+='</div><div class="sub" style="margin:8px 2px">הטיפולים ממשיכים עד 600 אלף ק"מ. ירוק: הכל סומן. מקווקו: הקילומטראז\' כבר עבר ולא הכל סומן. צהוב: הטיפול הקרוב.</div>';
+  $('s-svc').innerHTML=h;
+  var e=document.querySelector('#s-svc .ms.now');if(e)setTimeout(function(){e.scrollIntoView({block:'center'})},60);
+}
 var INFO={
  oil:['כל 15,000 ק"מ או פעם בשנה, מה שבא קודם.','מחליפים שמן ומסנן שמן במוסך. השמן חייב להתאים למפרט של הרכב (צמיגות ותקן), וכתוב בספר הרכב.'],
  cab:['כל 15,000 ק"מ או פעם בשנה. מוקדם יותר אם יש ריח במזגן או אוויר חלש.','מסנן המזגן (אבקנים) נמצא לרוב מאחורי תא הכפפות. קל להחלפה, אפשר גם לבד.'],
@@ -910,50 +921,21 @@ var INFO={
  cool:['כל 5 שנים או 60,000 ק"מ בקירוב, לפי ספר הרכב.','מחליפים נוזל קירור (לא מים) במוסך ובודקים צינורות. אל תפתח את המכסה כשהמנוע חם.'],
  belt:['רצועת תזמון: בדרך כלל כל 90,000 ק"מ או 6 שנים, לפי היצרן. אם יש שרשרת, אין החלפה קבועה אלא בדיקה.','טיפול גדול ויקר שמבצעים במוסך, בדרך כלל יחד עם משאבת מים ורצועות. רצועה שנקרעת עלולה להרוס את המנוע, אז לא דוחים.']
 };
-function itemList(v){
-  var seen={},L=[];
-  MS_LIST.forEach(function(M){msItems(v,M).forEach(function(i){if(!seen[i[0]]){seen[i[0]]=1;L.push({k:i[0],n:i[1],e:(SVC.filter(function(z){return z.k===i[0]})[0]||{e:'🔧'}).e})}})});
-  return L;
-}
-function itemMs(v,k){return MS_LIST.filter(function(M){return msItems(v,M).some(function(i){return i[0]===k})})}
-function itemNext(v){
-  ensureMs(v);var ki=kmInfo(v);
-  return itemList(v).map(function(it){
-    var ms=itemMs(v,it.k),M=null;
-    for(var i=0;i<ms.length;i++){if(!((v.ms[ms[i]]||{})[it.k])&&(ki.cur==null||ms[i]>=ki.cur-1)){M=ms[i];break}}
-    return {k:it.k,n:it.n,e:it.e,M:M,left:(M!=null&&ki.cur!=null)?M-ki.cur:null};
-  });
-}
-function renderSvc(){
-  var v=S,ki=kmInfo(v),h='';ensureMs(v);
-  h+='<div class="note bl">הנחיה כללית לפי סוג הדלק, לא לוח הטיפולים של היצרן לדגם שלך. לפרטים מדויקים: ספר הרכב או המוסך.</div>';
-  h+='<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>קילומטראז\'</b><span style="font-size:18px;font-weight:800">'+(ki.cur!=null?(ki.est?'כ-':'')+fmtKm(ki.cur):'לא הוזן')+'</span></div>'+
-    '<div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="km-in" inputmode="numeric" placeholder="עדכון מהמונה"><button class="btn small" onclick="addKm()">עדכון</button></div>'+
-    '<div class="sub" style="margin-top:6px">התזכורת (2,000 ק"מ לפני) מחושבת לפי הקילומטראז\' האחרון שהזנת ומופיעה רק כשפותחים את האפליקציה.</div></div>';
-  h+='<h2>הטיפול הבא לכל רכיב</h2><div class="mgrid2">';
-  itemNext(v).forEach(function(x){
-    var cl=x.left!=null&&x.left<=2000?'warn':'';
-    h+='<div class="it '+cl+'" onclick="openItem(\''+x.k+'\')"><button class="info" onclick="event.stopPropagation();openItem(\''+x.k+'\',1)">i</button><div class="ie">'+x.e+'</div><b>'+x.n+'</b><span>'+(x.M!=null?'הבא: '+fmtKm(x.M)+' ק"מ':'סיימת את הרשימה')+'</span><small>'+(x.left!=null?(x.left<=0?'הגיע הזמן':'בעוד '+fmtKm(x.left)):'הזן ק"מ')+'</small></div>';
-  });
-  h+='</div>';
-  $('s-svc').innerHTML=h;
-}
-var curK='oil';
-function openItem(k,info){curK=k;show('s-svm');if(info)document.getElementById('ibub').classList.add('on')}
+var curM=15000,openI={};
+function openMs(M){curM=M;openI={};show('s-svm')}
 function renderSvm(){
-  var v=S,k=curK,it=itemList(v).filter(function(x){return x.k===k})[0];if(!it){show('s-svc');return}
-  var inf=INFO[k]||['',''],nx=itemNext(v).filter(function(x){return x.k===k})[0],h='';
-  h+='<div class="card"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:30px">'+it.e+'</span><b style="flex:1;font-size:18px">'+it.n+'</b><button class="q" onclick="document.getElementById(\'ibub\').classList.toggle(\'on\')">?</button></div>'+
-   '<div class="bub" id="ibub" style="margin-top:10px"><b>מתי מחליפים</b><br>'+inf[0]+'<br><br><b>איך</b><br>'+inf[1]+'<br><span class="sub">הנחיה כללית, לא לוח היצרן לדגם שלך.</span></div>'+
-   '<div class="sub" style="margin-top:8px">'+(nx.M!=null?'הבא: '+fmtKm(nx.M)+' ק"מ':'')+'</div></div>';
-  h+='<h2>סמן מה הוחלף</h2>';
-  itemMs(v,k).forEach(function(M){
-    var on=!!((v.ms[M]||{})[k]),isN=nx.M===M;
-    h+='<div class="row '+(on?'opt':'req')+'" style="'+(isN?'outline:2.5px solid #e0a800':'')+'"><input type="checkbox" '+(on?'checked':'')+' onchange="tickItem('+M+',this.checked)"><div class="t">'+fmtKm(M)+' ק"מ'+(isN?' <span class="pill">הבא</span>':'')+'</div></div>';
+  var v=S,d=v.ms[curM]||{},h='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק"מ. מסמנים מה הוחלף או נבדק. לחיצה על i מסבירה מתי ואיך.</div>';
+  msItems(v,curM).forEach(function(i){
+    var inf=INFO[i[0]]||['',''];
+    h+='<div class="row '+(d[i[0]]?'opt':'req')+'"><input type="checkbox" '+(d[i[0]]?'checked':'')+' onchange="tickMs(\''+i[0]+'\',this.checked)"><div class="t">'+i[1]+'</div><button class="q" style="font-family:serif;font-style:italic" onclick="toggleI(\''+i[0]+'\')">i</button></div>'+
+      '<div class="bub '+(openI[i[0]]?'on':'')+'"><b>מתי מחליפים</b><br>'+inf[0]+'<br><b>איך</b><br>'+inf[1]+'<br><span class="sub">הנחיה כללית, לא לוח היצרן לדגם שלך.</span></div>';
   });
+  h+='<div class="btns" style="margin-top:8px"><button class="btn small sec" onclick="tickAll(true)">סימון הכל</button><button class="btn small sec" onclick="tickAll(false)">ניקוי</button></div>';
   $('s-svm').innerHTML=h;
 }
-function tickItem(M,on){S.ms[M]=S.ms[M]||{};S.ms[M][curK]=on;save();renderSvm()}
+function toggleI(k){openI[k]=!openI[k];var y=$('main').scrollTop;renderSvm();$('main').scrollTop=y}
+function tickMs(k,on){S.ms[curM]=S.ms[curM]||{};S.ms[curM][k]=on;save();var y=$('main').scrollTop;renderSvm();$('main').scrollTop=y}
+function tickAll(on){S.ms[curM]={};if(on)msItems(S,curM).forEach(function(i){S.ms[curM][i[0]]=true});save();renderSvm()}
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function addKm(){
   var n=parseInt($('km-in').value,10);if(!(n>=0)){toast('הזן מספר');return}
@@ -983,11 +965,9 @@ function remEvents(v){
   }
   var ins=pd(v.ins);
   if(ins){add('ins-30',addDays(ins,-30),'חודש לפקיעת ביטוח חובה','פקיעה ב-'+fd(ins)+'. ביטוח חובה בתוקף נדרש לתשלום האגרה ולטסט.');add('ins-7',addDays(ins,-7),'שבוע לפקיעת ביטוח חובה','פקיעה ב-'+fd(ins)+'.');add('ins-0',ins,'היום פג תוקף ביטוח חובה','')}
-  var ki=kmInfo(v);
-  itemNext(v).forEach(function(x){
-    if(x.left==null)return;var d=x.left>2000&&ki.perDay>0?addDays(t,Math.round((x.left-2000)/ki.perDay)):t;
-    add('svc-'+x.k+'-'+x.M,d,'מתקרב: '+x.n+' ב-'+fmtKm(x.M)+' ק"מ','תאריך משוער לפי קצב הנסיעה. כדאי לעדכן קילומטראז\' ולייצא שוב.');
-  });
+  var um=nextMs(v),ki=kmInfo(v);
+  if(um&&um.done<um.total){var d=um.left>2000&&ki.perDay>0?addDays(t,Math.round((um.left-2000)/ki.perDay)):t;
+    add('svc-'+um.M,d,'מתקרב טיפול '+fmtKm(um.M)+' ק"מ','בסביבות '+fmtKm(um.M)+' ק"מ. התאריך הוא הערכה לפי קצב הנסיעה. כדאי לעדכן קילומטראז\' ולייצא שוב.');}
   ev.sort(function(a,b){return a.date-b.date});return ev;
 }
 function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
