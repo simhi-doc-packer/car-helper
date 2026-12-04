@@ -107,6 +107,8 @@ details ul{margin:6px 0;padding-right:20px}
 .ms{border:0;border-radius:16px;background:#fff;box-shadow:0 1px 4px #00000012;padding:12px 4px;font-family:inherit;color:var(--ink);text-align:center;min-height:92px}
 .ms b{display:block;font-size:28px;line-height:1.1}.ms span{display:block;font-size:12.5px;color:var(--mut)}.ms small{display:block;margin-top:4px;font-size:13px;font-weight:700}
 .ms.ok{background:var(--green)}.ms.past{background:#fff;opacity:.85;border:1.5px dashed #e3b5b5}.ms.warn{background:#fff0c9}.ms.now{outline:2.5px solid #e0a800}
+.ms em{display:block;font-style:normal;font-size:11.5px;color:#7a4a00;margin-top:3px;line-height:1.2}
+.cst{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
 </style>
 </head>
 <body>
@@ -900,10 +902,10 @@ function renderSvc(){
   h+='<h2>בחר טיפול</h2><div class="mgrid">';
   var nx=nextMs(v);
   MS_LIST.forEach(function(M){
-    var c=msCount(v,M),cl=c.done===c.total?'ok':(ki.cur!=null&&M<ki.cur-1)?'past':(nx&&nx.M===M)?'warn now':'';
-    h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(M/1000)+'</b><span>אלף ק"מ</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small></button>';
+    var mc=msCost(v,M),c=msCount(v,M),cl=c.done===c.total?'ok':(ki.cur!=null&&M<ki.cur-1)?'past':(nx&&nx.M===M)?'warn now':'';
+    h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(M/1000)+'</b><span>אלף ק"מ</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small>'+(mc?'<em>כ-'+fR(mc)+'</em>':'')+'</button>';
   });
-  h+='</div><div class="sub" style="margin:8px 2px">הטיפולים ממשיכים עד 600 אלף ק"מ. ירוק: הכל סומן. מקווקו: הקילומטראז\' כבר עבר ולא הכל סומן. צהוב: הטיפול הקרוב.</div>';
+  h+='</div><div class="sub" style="margin:8px 2px">'+COST_NOTE+'</div><div class="sub" style="margin:8px 2px">הטיפולים ממשיכים עד 600 אלף ק"מ. ירוק: הכל סומן. מקווקו: הקילומטראז\' כבר עבר ולא הכל סומן. צהוב: הטיפול הקרוב.</div>';
   $('s-svc').innerHTML=h;
   var e=document.querySelector('#s-svc .ms.now');if(e)setTimeout(function(){e.scrollIntoView({block:'center'})},60);
 }
@@ -921,14 +923,40 @@ var INFO={
  cool:['כל 5 שנים או 60,000 ק"מ בקירוב, לפי ספר הרכב.','מחליפים נוזל קירור (לא מים) במוסך ובודקים צינורות. אל תפתח את המכסה כשהמנוע חם.'],
  belt:['רצועת תזמון: בדרך כלל כל 90,000 ק"מ או 6 שנים, לפי היצרן. אם יש שרשרת, אין החלפה קבועה אלא בדיקה.','טיפול גדול ויקר שמבצעים במוסך, בדרך כלל יחד עם משאבת מים ורצועות. רצועה שנקרעת עלולה להרוס את המנוע, אז לא דוחים.']
 };
+/* עלויות משוערות כולל עבודה וחלקים ומע"מ, מוסך כללי, 2026. מקורות: bdokcar.com/mechiron-tipulim, d.co.il/priceList-28275, midrag.co.il, ortzat.co.il/services/gearbox */
+var COST={
+ oil:{r:[450,850],t:'מחיר "טיפול קטן" (שמן, מסנן שמן ובדיקות)'},
+ cab:{r:[60,200],t:'החלפה פשוטה ללא פירוק לוח מחוונים'},
+ brk:{r:null,t:'הבדיקה נכללת בטיפול. אם צריך להחליף רפידות קדמיות: ₪400-1,000'},
+ tire:{r:null,t:'הבדיקה נכללת בטיפול'},
+ bat:{r:[450,750],t:'מצבר 46-60 אמפר כולל התקנה'},
+ air:{r:null,t:'אין מחיר נפרד מבוסס. נכלל במחיר טיפול 30 אלף (₪700-1,400 לטיפול כולו)'},
+ dfuel:{r:null,t:'אין מחיר נפרד מבוסס. נכלל במחיר הטיפול הגדול'},
+ bfl:{r:null,t:'אין מחיר נפרד מבוסס. נכלל בדרך כלל בטיפול בינוני או גדול'},
+ plug:{r:[120,450],t:'סט מצתים פשוטים כולל עבודה. מצתי אירידיום או מנוע מורכב יקרים יותר'},
+ gear:{r:[500,900],t:'רכב פרטי נפוץ. תיבות מיוחדות (DSG, CVT) עד כ-₪1,500'},
+ cool:{r:null,t:'אין מחיר נפרד מבוסס. נכלל בדרך כלל בטיפול גדול'},
+ belt:{r:[1000,2500],t:'רכב פרטי נפוץ. ערכה עם משאבת מים ורכב יוקרה יקרים יותר'}
+};
+function fR(r){return '<bdi dir="ltr">₪'+r[0].toLocaleString('en-US')+'–'+r[1].toLocaleString('en-US')+'</bdi>'}
+function msCost(v,M){
+  var f=fuelOf(v);if(f==='ev')return null;
+  var lo,hi;
+  if(M%60000===0){lo=900;hi=2500}else if(M%30000===0){lo=700;hi=1400}else{lo=450;hi=850}
+  if(M%60000===0){lo+=500;hi+=900}
+  if(M%90000===0){lo+=1000;hi+=2500}
+  return [lo,hi];
+}
+var COST_NOTE='עלויות משוערות כולל עבודה, חלקים ומע"מ, במוסך כללי, לפי מחירונים ישראליים מ-2026 (bdokcar, דפי זהב, מידרג). משתנה לפי רכב ומוסך. מוסך מורשה יבואן יקר יותר. בקש הצעה בכתב.';
 var curM=15000,openI={};
 function openMs(M){curM=M;openI={};show('s-svm')}
 function renderSvm(){
-  var v=S,d=v.ms[curM]||{},h='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק"מ. מסמנים מה הוחלף או נבדק. לחיצה על i מסבירה מתי ואיך.</div>';
+  var v=S,d=v.ms[curM]||{},h='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק"מ. מסמנים מה הוחלף או נבדק. לחיצה על i מסבירה מתי, איך וכמה זה בערך עולה.</div>';
+  var mt=msCost(v,curM);if(mt)h+='<div class="card" style="padding:10px 14px"><b>עלות משוערת לטיפול כולו: כ-'+fR(mt)+'</b><div class="sub">'+COST_NOTE+'</div></div>';
   msItems(v,curM).forEach(function(i){
-    var inf=INFO[i[0]]||['',''];
-    h+='<div class="row '+(d[i[0]]?'opt':'req')+'"><input type="checkbox" '+(d[i[0]]?'checked':'')+' onchange="tickMs(\''+i[0]+'\',this.checked)"><div class="t">'+i[1]+'</div><button class="q" style="font-family:serif;font-style:italic" onclick="toggleI(\''+i[0]+'\')">i</button></div>'+
-      '<div class="bub '+(openI[i[0]]?'on':'')+'"><b>מתי מחליפים</b><br>'+inf[0]+'<br><b>איך</b><br>'+inf[1]+'<br><span class="sub">הנחיה כללית, לא לוח היצרן לדגם שלך.</span></div>';
+    var inf=INFO[i[0]]||['',''],cs=COST[i[0]]||{r:null,t:''};
+    h+='<div class="row '+(d[i[0]]?'opt':'req')+'"><input type="checkbox" '+(d[i[0]]?'checked':'')+' onchange="tickMs(\''+i[0]+'\',this.checked)"><div class="t">'+i[1]+'<span class="cst">'+(cs&&cs.r?'כ-'+fR(cs.r):'כלול בטיפול')+'</span></div><button class="q" style="font-family:serif;font-style:italic" onclick="toggleI(\''+i[0]+'\')">i</button></div>'+
+      '<div class="bub '+(openI[i[0]]?'on':'')+'"><b>מתי מחליפים</b><br>'+inf[0]+'<br><b>איך</b><br>'+inf[1]+'<br><b>עלות משוערת כולל עבודה</b><br>'+(cs.r?'כ-'+fR(cs.r)+'. ':'')+cs.t+'<br><span class="sub">הערכה גסה, משתנה לפי רכב ומוסך. הנחיה כללית, לא לוח היצרן לדגם שלך.</span></div>';
   });
   h+='<div class="btns" style="margin-top:8px"><button class="btn small sec" onclick="tickAll(true)">סימון הכל</button><button class="btn small sec" onclick="tickAll(false)">ניקוי</button></div>';
   $('s-svm').innerHTML=h;
