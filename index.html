@@ -847,7 +847,8 @@ function lastLog(v,k){
 function addMonths(d,n){var x=new Date(d);x.setMonth(x.getMonth()+n);return x}
 function svcRows(v){
   var ki=kmInfo(v),t=today(),rows=[];
-  itemsFor(v).forEach(function(it){
+  itemsFor(v).forEach(function(it0){
+    var it=Object.assign({},it0,(v.iv||{})[it0.k]||{});
     var L=lastLog(v,it.k),r={it:it,L:L,st:'unk',remKm:null,remDays:null,dueDate:null,dueKm:null,estDate:null,sug:null};
     if(L){
       if(it.km&&L.km!=null){r.dueKm=L.km+it.km}
@@ -868,7 +869,7 @@ function svcRows(v){
 }
 function renderSvc(){
   var v=S,ki=kmInfo(v),h='',rows=svcRows(v);
-  h+='<div class="note bl">האינטרוולים כאן הם הנחיה כללית לפי סוג הרכב והדלק, לא לוח הטיפולים הרשמי של היצרן לדגם שלך. ספר הרכב והיצרן קובעים. אפשר לתעד כל טיפול ולקבל תזכורת 2,000 ק"מ לפני הטיפול הבא.</div>';
+  h+='<div class="note bl">האינטרוולים כאן הם הנחיה כללית לפי סוג הדלק בלבד, לא לוח הטיפולים של היצרן לדגם שלך. אפשר לשנות כל אינטרוול לפי ספר הרכב או המוסך, ולתעד תאריך וקילומטראז\' של כל טיפול. אזהרת ה-2,000 ק"מ מחושבת לפי הקילומטראז\' האחרון שהזנת (או הערכה לפי קצב נסיעה) ומופיעה רק כשפותחים את האפליקציה. היא לא מזהה לבד שהרכב נסע.</div>';
   h+='<div class="card"><b>קילומטראז\'</b><div class="big" style="margin:6px 0 2px">'+(ki.cur!=null?(ki.est?'כ-':'')+fmtKm(ki.cur)+' ק"מ':'לא הוזן')+'</div><div class="sub">'+(ki.last?'קריאה אחרונה: '+fmtKm(ki.last.km)+' ק"מ ב-'+fd(pd(ki.last.d))+(ki.last.reg?' (מהמאגר, בטסט האחרון)':'')+'. '+(ki.est?'הערכה להיום לפי '+Math.round(ki.perYear).toLocaleString('he-IL')+' ק"מ בשנה ('+ki.basis+').':''):'הזן את הקילומטראז\' מהמונה כדי לקבל חישוב. טעינה לפי מספר רכב מכניסה את הקריאה מהטסט האחרון.')+'</div>'+
     '<label>עדכון קילומטראז\' מהמונה</label><div style="display:flex;gap:8px"><input type="number" id="km-in" inputmode="numeric" placeholder="למשל 87500"><button class="btn small" onclick="addKm()">עדכון</button></div></div>';
   h+='<div class="card sub">דלק: <b>'+FUEL_HE[fuelOf(v)]+'</b>'+(v.belt==='chain'?' · שרשרת תזמון':v.belt==='belt'?' · רצועת תזמון':'')+'. אפשר לשנות בהגדרות.</div>';
@@ -883,7 +884,7 @@ function renderSvc(){
       if(r.sug)s+=(r.st==='chk'?'הקילומטראז\' כבר עבר את '+fmtKm(r.it.km)+' ולא ידוע אם בוצע, כדאי לבדוק במסמכים. ':'לפי הקילומטראז\' הנוכחי, ציון הדרך הקרוב: '+fmtKm(r.sug)+' ק"מ (בעוד '+fmtKm(r.remKm)+'). ');
     }
     s+='<span style="color:var(--mut)">אינטרוול כללי: '+[r.it.km?fmtKm(r.it.km)+' ק"מ':'',r.it.mo?(r.it.mo%12===0?(r.it.mo/12===1?'שנה':r.it.mo/12+' שנים'):r.it.mo+' חודשים'):''].filter(Boolean).join(' או '||'')+'</span>';
-    h+='<div class="svc '+cl[r.st]+'"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:26px">'+r.it.e+'</span><div style="flex:1"><b>'+r.it.n+'</b> <span class="pill">'+lab[r.st]+'</span></div></div><div class="sub" style="margin:6px 0 8px">'+s+'</div><button class="btn small sec" onclick="openSheet(\''+r.it.k+'\')">סימון כבוצע</button></div>';
+    h+='<div class="svc '+cl[r.st]+'"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:26px">'+r.it.e+'</span><div style="flex:1"><b>'+r.it.n+'</b> <span class="pill">'+lab[r.st]+'</span></div></div><div class="sub" style="margin:6px 0 8px">'+s+'</div><button class="btn small sec" onclick="openSheet(\''+r.it.k+'\')">סימון כבוצע</button> <button class="btn small sec" onclick="editIv(\''+r.it.k+'\')">שינוי אינטרוול</button></div>';
   });
   var lg=(v.log||[]).slice().sort(function(a,b){return pd(b.d)-pd(a.d)});
   h+='<h2 style="margin-top:14px">יומן טיפולים</h2>';
@@ -892,6 +893,15 @@ function renderSvc(){
     h+='<div class="row info"><div class="t"><b>'+esc(nm)+'</b><br><span class="sub">'+fd(pd(x.d))+(x.km!=null?' · '+fmtKm(x.km)+' ק"מ':'')+(x.note?' · '+esc(x.note):'')+'</span></div><button class="q" style="background:#fff" onclick="delLog('+x.id+')">✕</button></div>'});
   h+='<button class="btn sec" style="margin-top:8px" onclick="openSheet(\'other\')">+ תיעוד טיפול אחר (טקסט חופשי)</button>';
   $('s-svc').innerHTML=h;
+}
+function editIv(k){
+  var it=SVC.filter(function(i){return i.k===k})[0],o=(S.iv||{})[k]||{};
+  var km=prompt('כל כמה ק"מ ('+it.n+')? לפי ספר הרכב או המוסך. השאר ריק ללא מגבלת ק"מ. 0 לאיפוס לברירת המחדל.',o.km!==undefined?(o.km||''):(it.km||''));
+  if(km===null)return;
+  if(km==='0'){if(S.iv)delete S.iv[k];save();renderSvc();return}
+  var mo=prompt('כל כמה חודשים? השאר ריק ללא מגבלת זמן.',o.mo!==undefined?(o.mo||''):(it.mo||''));
+  if(mo===null)return;
+  S.iv=S.iv||{};S.iv[k]={km:km===''?null:parseInt(km,10),mo:mo===''?null:parseInt(mo,10)};save();renderSvc();
 }
 function addKm(){
   var n=parseInt($('km-in').value,10);if(!(n>=0)){toast('הזן מספר');return}
@@ -976,7 +986,7 @@ function shareIcs(){
 }
 function renderRem(){
   var v=S,h='',al=vehAlerts(v),ev=remEvents(v);
-  h+='<div class="note">אמת פשוטה: דפדפן באייפון לא יכול לשלוח התראות כשהאפליקציה סגורה בלי שרת, ואין לנו שרת. לכן יש שני מנגנונים: <b>1) התראות בתוך האפליקציה</b>, שמופיעות כשפותחים אותה. <b>2) אירועים עם התראה ביומן של האייפון</b>, שהם המנגנון היחיד שמתריע ברקע.</div>';
+  h+='<div class="note">אמת פשוטה: דפדפן באייפון לא יכול לשלוח התראות כשהאפליקציה סגורה בלי שרת, ואין לנו שרת. לכן יש שני מנגנונים: <b>1) התראות בתוך האפליקציה</b>, שמופיעות רק כשפותחים אותה. <b>2) אירועי יומן (.ics)</b>: קובץ שמייבאים ליומן, לא מסתנכרן, ואחרי שינוי תאריכים או קילומטראז\' צריך לייצא שוב. ההתראה ביומן היא ההתראה היחידה שפועלת כשהאפליקציה סגורה. <b>3) התראות דחיפה אמיתיות</b> (Push) אינן קיימות באפליקציה הזו: הן דורשות שרת, הוספה למסך הבית ושירות רקע, ולא נבנו או נבדקו.</div>';
   h+='<h2>מה דורש תשומת לב עכשיו</h2>';
   h+=al.length?alertsHtml(v):'<div class="row opt"><div class="t">אין כרגע התראות פעילות 👌</div></div>';
   h+='<div class="note bl">כללי התזכורת: טיפולים, 2,000 ק"מ לפני. רישיון, אגרה וביטוח: חלון תשלום נפתח (60 יום לפני), חודש לפני, שבוע לפני וביום הפקיעה.</div>';
