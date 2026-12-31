@@ -830,8 +830,8 @@ function vType(v){return (v&&v.type==='moto')?'moto':'car'}
 function isMoto(v){return vType(v)==='moto'}
 var MOTO_MODELS=[['sr3','VOGE SR3 250 (לוח מהיצרן)'],['gen250','קטנוע כללי 250 סמ\"ק'],['gen125','קטנוע כללי 125-150 סמ\"ק'],['genmaxi','מקסי-סקוטר 300-400 סמ\"ק'],['other','דגם אחר (לוח כללי)']];
 var MOTO_SCHED={
- sr3:{label:'VOGE SR3 250',int:5000,first:1000,
-  src:'לוח הטיפולים של VOGE SR3 מספר הרכב הרשמי (טבלת Maintenance plan, עמ 78) וגיליון מוסך VOGE. רוב השורות מהספר, וכמה מרווחים הושוו למוסכים ומסומנים.',
+ sr3:{label:'VOGE SR3 250',int:6000,first:1000,
+  src:'לוח הטיפולים של VOGE SR3 מספר הרכב הרשמי (טבלת Maintenance plan, עמ 78) וגיליון מוסך VOGE. הטיפולים כל 6,000 ק״מ כמו בטבלת הספר, והשמן והמסנן כל 5,000 ק״מ או חצי שנה. רוב השורות מהספר, וכמה מרווחים הושוו למוסכים ומסומנים.',
   items:[
    ['oil','שמן מנוע + מסנן שמן','🛢️',5000,6,'בספר הרכב: החלפה כל 5,000 ק\"מ או חצי שנה, והטיפול הראשון ב-1,000 ק\"מ. שמן 10W/40-SJ ומעלה.','ספר הרכב',[260,620]],
    ['cvtbelt','רצועת וריאטור','⛓️',10000,0,'ברירת המחדל 10,000 ק\"מ, המספר שאמרת, והוא הצד הבטוח. בספר היצרן: בדיקה ב-13 וב-19 אלף והחלפה ב-25 אלף; גיליון מוסך VOGE לאותו דגם: החלפה כל 20 אלף. אפשר לשנות כאן.','ספר היצרן + מוסך',[300,600]],
@@ -976,24 +976,23 @@ function svcRows(v){
   return rows;
 }
 function svcInt(v){var x=+(v.iv0||0);if(x>0)return x;if(isMoto(v)){var m=motoSched(v);return (m&&m.int)||5000}return 15000}
-function svcMax(v){return isMoto(v)?120000:600000}
+function svcMax(v){return isMoto(v)?150000:600000}
 function msList(v){var i=svcInt(v),mx=svcMax(v),L=[],m=isMoto(v)?motoSched(v):null;if(m&&m.first&&m.first<i)L.push(m.first);for(var M=i;M<=mx;M+=i)L.push(M);return L}
 function dueAt(ikm,M,int){if(!ikm||M<ikm)return false;var last=Math.floor(M/ikm)*ikm;return last>M-int}
+function msGroups(v,M){
+  var m=motoSched(v),int=svcInt(v),R=[],D=[];
+  m.items.forEach(function(it){
+    var ov=v.iv&&v.iv[it[0]]&&v.iv[it[0]].km!=null?+v.iv[it[0]].km:null;
+    var km=ov!=null?ov:it[3],mo=it[4];
+    if(m.first&&M<=m.first){if(['oil','brake','tire','fasten','cable','steer'].indexOf(it[0])>-1)R.push([it[0],it[1],km]);return}
+    if(km===-1){R.push([it[0],it[1],km]);return}
+    if(km>0){if(dueAt(km,M,int))D.push([it[0],it[1],km]);return}
+    if(mo&&dueAt(20000,M,int))D.push([it[0],it[1],0]);
+  });
+  return {R:R,D:D};
+}
 function msItems(v,M){
-  if(isMoto(v)){
-    var m=motoSched(v),int=svcInt(v),L=[];
-    m.items.forEach(function(it){
-      var ov=v.iv&&v.iv[it[0]]&&v.iv[it[0]].km!=null?+v.iv[it[0]].km:null;
-      var km=ov!=null?ov:it[3],mo=it[4],due;
-      if(m.first&&M<=m.first)due=(it[0]==='oil'||it[0]==='brake'||it[0]==='tire'||it[0]==='fasten'||it[0]==='cable'||it[0]==='steer');
-      else if(km===-1)due=true;
-      else if(km>0)due=dueAt(km,M,int);
-      else if(mo)due=dueAt(20000,M,int);
-      else due=false;
-      if(due)L.push([it[0],it[1]]);
-    });
-    return L;
-  }
+  if(isMoto(v)){var g=msGroups(v,M);return g.R.concat(g.D).map(function(x){return [x[0],x[1]]})}
   var f=fuelOf(v),in2=svcInt(v),L2=[];
   if(f!=='ev')L2.push(['oil','החלפת שמן ומסנן שמן']);
   L2.push(['cab','מסנן מזגן'],['brk','בדיקת בלמים'],['tire','בדיקת צמיגים והחלפת מקומות'],['bat','בדיקת מצבר']);
@@ -1119,27 +1118,44 @@ function setSvcInt(){var x=parseInt($('si-in').value,10);if(!(x>=1000&&x<=100000
 function setMotoModel(m){S.moto=m;save();toast('הלוח הוחלף');renderSvc()}
 var curM=15000,openI={};
 function openMs(M){curM=M;openI={};show('s-svm')}
+function svmRowHtml(v,d,it,badge){
+  var k=it[0],nm=it[1],mm=isMoto(v)?motoMeta(k):null;
+  var inf=INFO[k]||['',''],cs=COST[k]||{r:null,t:''};
+  var cur=mm?(ivOf(k)!=null?ivOf(k):mm[3]):null;
+  var cst=mm?(mm[7]&&mm[7][1]>0?'כ-'+fR(mm[7]):'כלול בטיפול'):(cs&&cs.r?'כ-'+fR(cs.r):'כלול בטיפול');
+  var bub;
+  if(mm){
+    bub='<b>מתי</b><br>'+mm[5]+'<br><span class="sub">מקור: '+mm[6]+'</span>'+(mm[4]?'<br><span class="sub">וגם לפי זמן: כל '+mm[4]+' חודשים</span>':'')+
+      '<div style="display:flex;gap:6px;margin-top:8px"><input type="number" id="iv-'+k+'" value="'+((cur&&cur>0)?cur:'')+'" step="500" inputmode="numeric"><button class="btn small" onclick="setIv(\''+k+'\',document.getElementById(\'iv-'+k+'\').value)">מרווח בק"מ</button>'+(ivOf(k)!=null?'<button class="btn small sec" onclick="resetIv(\''+k+'\')">איפוס לברירת מחדל</button>':'')+'</div>';
+  } else {
+    bub='<b>מתי מחליפים</b><br>'+inf[0]+'<br><b>איך</b><br>'+inf[1]+'<br><b>עלות משוערת כולל עבודה</b><br>'+(cs.r?'כ-'+fR(cs.r)+'. ':'')+cs.t+'<br><span class="sub">הערכה גסה, משתנה לפי רכב ומוסך. הנחיה כללית, לא לוח היצרן לדגם שלך.</span>';
+  }
+  return '<div class="row '+(d[k]?'opt':'req')+'"><input type="checkbox" '+(d[k]?'checked':'')+' onchange="tickMs(\''+k+'\',this.checked)"><div class="t">'+nm+'<span class="cst">'+(badge||'')+(mm&&cur?(cur<0?'כל טיפול · ':'כל '+fmtKm(cur)+' ק"מ · '):'')+cst+'</span></div><button class="q" style="font-family:serif;font-style:italic" onclick="toggleI(\''+k+'\')">i</button></div>'+
+    '<div class="bub '+(openI[k]?'on':'')+'">'+bub+'</div>';
+}
 function renderSvm(){
   var v=S,d=v.ms[curM]||{},h='';
-  if(isMoto(v)){h+='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק"מ. לוח: '+esc(motoSched(v).label)+'. מסמנים מה הוחלף או נבדק, ואפשר לשנות כל מרווח.</div>';}
-  else{h+='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק"מ. מסמנים מה הוחלף או נבדק. לחיצה על i מסבירה מתי, איך וכמה זה בערך עולה.</div>';}
+  if(isMoto(v)){
+    var g=msGroups(v,curM),m=motoSched(v),int=svcInt(v);
+    h+='<div class="note bl">טיפול '+fmtKm(curM)+' ק״מ · '+esc(m.label)+'. קודם השגרה של כל טיפול, ואחר כך מה שמגיע לפי הקילומטראז׳ שלו.</div>';
+    if(int!==5000&&g.D.some(function(x){return x[0]==='oil'}))h+='<div class="note" style="background:#fff0c9;border-color:#e8c25a">הטיפולים כאן כל '+fmtKm(int)+' ק״מ, אבל בספר היצרן שמן ומסנן מוחלפים כל 5,000 ק״מ או חצי שנה, ולכן השמן מופיע בכל טיפול. אפשר לשנות את המרווח במסך הקודם.</div>';
+    var mt=msCost(v,curM);
+    if(mt)h+='<div class="card" style="padding:10px 14px"><b>עלות משוערת לטיפול כולו: כ-'+fR(mt)+'</b><div class="sub">'+MOTO_COST_NOTE+'</div></div>';
+    h+='<h2>שגרה בכל טיפול</h2>';
+    g.R.forEach(function(it){h+=svmRowHtml(v,d,it,'')});
+    h+='<h2>לפי הקילומטראז׳ שלהם</h2>';
+    if(!g.D.length)h+='<div class="sub" style="margin:4px 2px 10px">בטיפול הזה אין פריטים במרווח אחר. הם יופיעו בטיפול שבו הם מגיעים.</div>';
+    g.D.forEach(function(it){
+      var badge=it[2]>0?('יעד '+fmtKm(Math.floor(curM/it[2])*it[2])+' · '):'';
+      h+=svmRowHtml(v,d,it,badge);
+    });
+    h+='<div class="btns" style="margin-top:8px"><button class="btn small sec" onclick="tickAll(true)">סימון הכל</button><button class="btn small sec" onclick="tickAll(false)">ניקוי</button></div>';
+    $('s-svm').innerHTML=h;return;
+  }
+  h+='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק״מ. מסמנים מה הוחלף או נבדק. לחיצה על i מסבירה מתי, איך וכמה זה בערך עולה.</div>';
   var nx_=nextMs(v);if(nx_&&nx_.M===curM)h+=remCard(v);
-  var mt=msCost(v,curM);if(mt)h+='<div class="card" style="padding:10px 14px"><b>עלות משוערת לטיפול כולו: כ-'+fR(mt)+'</b><div class="sub">'+(isMoto(v)?MOTO_COST_NOTE:COST_NOTE)+'</div></div>';
-  msItems(v,curM).forEach(function(i){
-    var mm=isMoto(v)?motoMeta(i[0]):null;
-    var inf=INFO[i[0]]||['',''],cs=COST[i[0]]||{r:null,t:''};
-    var cur=mm?(ivOf(i[0])!=null?ivOf(i[0]):mm[3]):null;
-    var cst=mm?(mm[7]&&mm[7][1]>0?'כ-'+fR(mm[7]):'כלול בטיפול'):(cs&&cs.r?'כ-'+fR(cs.r):'כלול בטיפול');
-    var bub;
-    if(mm){
-      bub='<b>מתי</b><br>'+mm[5]+'<br><span class="sub">מקור: '+mm[6]+'</span>'+(mm[4]?'<br><span class="sub">וגם לפי זמן: כל '+mm[4]+' חודשים</span>':'')+
-        '<div style="display:flex;gap:6px;margin-top:8px"><input type="number" id="iv-'+i[0]+'" value="'+((cur&&cur>0)?cur:'')+'" step="500" inputmode="numeric"><button class="btn small" onclick="setIv(\''+i[0]+'\',document.getElementById(\'iv-'+i[0]+'\').value)">מרווח בק"מ</button>'+(ivOf(i[0])!=null?'<button class="btn small sec" onclick="resetIv(\''+i[0]+'\')">איפוס לברירת מחדל</button>':'')+'</div>';
-    } else {
-      bub='<b>מתי מחליפים</b><br>'+inf[0]+'<br><b>איך</b><br>'+inf[1]+'<br><b>עלות משוערת כולל עבודה</b><br>'+(cs.r?'כ-'+fR(cs.r)+'. ':'')+cs.t+'<br><span class="sub">הערכה גסה, משתנה לפי רכב ומוסך. הנחיה כללית, לא לוח היצרן לדגם שלך.</span>';
-    }
-    h+='<div class="row '+(d[i[0]]?'opt':'req')+'"><input type="checkbox" '+(d[i[0]]?'checked':'')+' onchange="tickMs(\''+i[0]+'\',this.checked)"><div class="t">'+i[1]+'<span class="cst">'+(mm&&cur?(cur<0?'כל טיפול · ':'כל '+fmtKm(cur)+' ק"מ · '):'')+cst+'</span></div><button class="q" style="font-family:serif;font-style:italic" onclick="toggleI(\''+i[0]+'\')">i</button></div>'+
-      '<div class="bub '+(openI[i[0]]?'on':'')+'">'+bub+'</div>';
-  });
+  var mt2=msCost(v,curM);if(mt2)h+='<div class="card" style="padding:10px 14px"><b>עלות משוערת לטיפול כולו: כ-'+fR(mt2)+'</b><div class="sub">'+COST_NOTE+'</div></div>';
+  msItems(v,curM).forEach(function(it){h+=svmRowHtml(v,d,it,'')});
   h+='<div class="btns" style="margin-top:8px"><button class="btn small sec" onclick="tickAll(true)">סימון הכל</button><button class="btn small sec" onclick="tickAll(false)">ניקוי</button></div>';
   $('s-svm').innerHTML=h;
 }
