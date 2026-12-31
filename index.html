@@ -132,6 +132,14 @@ details ul{margin:6px 0;padding-right:20px}
   <section class="screen" id="s-settings">
     <div class="card">
       <div class="sub">הפרטים נשמרים רק בטלפון שלך (בדפדפן). שום דבר לא נשלח לשרת שלנו. אין צורך בתעודת זהות ואין התחברות.</div>
+      <label>סוג הרכב</label>
+      <select id="f-type" onchange="typeChanged()"><option value="car">רכב פרטי</option><option value="moto">אופנוע / קטנוע</option></select>
+      <label>דגם (לא חובה)</label><input type="text" id="f-model" placeholder="למשל VOGE SR3 250">
+      <div id="motoBox" style="display:none">
+        <label>לוח הטיפולים של הקטנוע</label>
+        <select id="f-moto"></select>
+        <div class="sub" style="margin:-2px 2px 8px">SR3 מגיע עם לוח מהיצרן. "כללי" הוא ברירת מחדל שאפשר לערוך.</div>
+      </div>
       <label>כינוי לרכב (לא חובה)</label><input type="text" id="f-name" placeholder="למשל: האוטו של המשפחה">
       <label>מספר רכב</label><input type="tel" id="f-plate" inputmode="numeric" maxlength="9" placeholder="7 או 8 ספרות">
       <div class="btns" style="margin-top:10px"><button class="btn small" id="loadBtn" onclick="loadFromRegistry()">טען פרטים ממאגר משרד התחבורה</button></div>
@@ -143,10 +151,10 @@ details ul{margin:6px 0;padding-right:20px}
       <label>סוג שימוש</label>
       <select id="f-usage"><option value="private">רכב פרטי</option><option value="rental">רכב להשכרה או ליסינג</option></select>
       <label>קילומטראז' נוכחי (מהמונה)</label><input type="number" id="f-km" inputmode="numeric" placeholder="למשל 87500">
-      <label>סוג דלק (לחישוב טיפולים)</label>
+      <div id="carOnly"><label>סוג דלק (לחישוב טיפולים)</label>
       <select id="f-fuel"><option value="auto">לפי המאגר (אוטומטי)</option><option value="petrol">בנזין</option><option value="diesel">דיזל</option><option value="hybrid">היברידי</option><option value="ev">חשמלי</option><option value="lpg">גז</option></select>
       <label>מנגנון תזמון המנוע</label>
-      <select id="f-belt"><option value="unknown">לא ידוע</option><option value="belt">רצועת תזמון</option><option value="chain">שרשרת תזמון</option></select>
+      <select id="f-belt"><option value="unknown">לא ידוע</option><option value="belt">רצועת תזמון</option><option value="chain">שרשרת תזמון</option></select></div>
       <label>תוקף ביטוח חובה (עד תאריך)</label><input type="date" id="f-ins">
       <label>חברת הביטוח (לא חובה)</label><input type="text" id="f-insco" placeholder="שם חברה">
       <label>הטלפון שלך (יופיע בדוח התאונה)</label><input type="tel" id="f-phone" placeholder="05X-XXXXXXX">
@@ -394,12 +402,12 @@ function renderVeh(){
   if(c.left<0){st='הרישיון פג לפני '+dayW(-c.left)+'. אסור לנהוג ברכב.';cls='bad'}
   else if(c.toOpen>0){st='עוד '+dayW(c.left)+' לפקיעת הרישיון. התשלום נפתח בעוד '+dayW(c.toOpen)+'.';cls='ok'}
   else {st='אפשר לשלם עכשיו. נשארו '+dayW(c.left)+' לפקיעת הרישיון.';cls=c.left<=14?'bad':'warn'}
-  h+='<div class="card hero"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+esc(name)+'</b>'+plateHtml(S.plate)+'</div>'+(S.model?'<div class="sub" style="margin-top:4px">'+esc(S.model)+'</div>':'')+'<div class="big">'+st+'</div><div class="sub">תוקף הרישיון עד '+fd(c.exp)+'</div></div>';
+  h+='<div class="card hero"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+esc(name)+'</b>'+plateHtml(S.plate)+'</div>'+(S.model?'<div class="sub" style="margin-top:4px">'+esc(S.model)+'</div>':'')+(isMoto(S)?'<div class="sub">'+(S.moto==='sr3'?'קטנוע · לוח טיפולים מהיצרן':'קטנוע · לוח טיפולים כללי')+'</div>':'')+'<div class="big">'+st+'</div><div class="sub">תוקף הרישיון עד '+fd(c.exp)+'</div></div>';
   h+=vehNav()+alertsHtml(S);
   if(pd(S.expiry)||pd(S.ins))h+='<div class="btns" style="margin-bottom:10px"><button class="btn small sec" onclick="exportIcs(\'doc\')">📅 תזכורות רישיון וביטוח ליומן</button></div><div class="sub" style="margin:-4px 2px 10px">התראות מופיעות כאן רק כשפותחים את האפליקציה. ייבוא ליומן הוא חד פעמי ולא מסתנכרן.</div>';
   h+='<div class="grid">';
   h+='<div class="tile '+(c.toOpen<=0&&c.left>=0?'warn':'')+'"><b>חלון חידוש</b><div class="v">'+fd(c.open)+'</div><div class="s">עד '+fd(c.exp)+'. אפשר לשלם עד 60 יום לפני הפקיעה.</div></div>';
-  h+='<div class="tile '+(c.test.need===true?'warn':c.test.need===false?'ok':'')+'"><b>טסט</b><div class="v">'+c.test.txt+'</div><div class="s">'+c.test.sub+(S.lastTest?' טסט אחרון: '+fd(pd(S.lastTest))+'.':'')+'</div></div>';
+  h+='<div class="tile '+(c.test.need===true?'warn':c.test.need===false?'ok':'')+'"><b>טסט</b><div class="v">'+c.test.txt+'</div><div class="s">'+(isMoto(S)?'לאופנוע או קטנוע מועד הטסט נקבע לפי משרד התחבורה. הפטור לשלוש שנים הוא לרכב פרטי חדש. ':c.test.sub)+(S.lastTest?' טסט אחרון: '+fd(pd(S.lastTest))+'.':'')+'</div></div>';
   var fe=feeEst(S);h+='<div class="tile"><b>אגרת רישוי</b><div class="v">'+(fe?'כ-'+fe.toLocaleString('he-IL')+' ₪':'לפי קבוצת מחיר')+'</div><div class="s">'+(fe?'אומדן לפי טבלת 2026. ':'')+'הסכום המדויק במערכת הממשלתית. <a href="#" onclick="go(\'s-fees\');return false" style="color:var(--red)">ללוח האגרות</a></div></div>';
   var ins=pd(S.ins),ic='',iv='לא הוזן',is='הזן בהגדרות';
   if(ins){var il=dd(ins,today());iv=fd(ins);if(il<0){ic='bad';is='פג לפני '+dayW(-il)}else if(il<=30){ic='warn';is='עוד '+dayW(il)+'. נדרש בתוקף לתשלום האגרה ולטסט.'}else{ic='ok';is='בתוקף, עוד '+dayW(il)}}
@@ -412,7 +420,7 @@ function renderVeh(){
     ['rec','req','בדיקה שאין ריקול פתוח','לפי משרד התחבורה, אי ביצוע תיקון ריקול בטיחותי עלול למנוע חידוש רישיון והעברת בעלות. הבדיקה לפי יצרן ודגם באתר הממשלתי.'],
     ['fee','req','תשלום אגרת רישוי','אפשר לשלם עד 60 יום לפני הפקיעה, באזור האישי, באתר משרד התחבורה, ב-Apple Pay או Google Pay, בטלפון *5678 או בדואר. אפשר עד 12 תשלומים. חובה לשלם לפני הטסט.']
   ];
-  if(c.test.need!==false)items.push(['brk',c.age15?'req':'opt','בדיקת בלמים במוסך מורשה (רכב בן 15+)','לרכב שמלאו לו 15 שנים נדרשת בדיקת תקינות בלמים במוסך מורשה, והאישור מצורף לפני הטסט.']);
+  if(c.test.need!==false&&!isMoto(S))items.push(['brk',c.age15?'req':'opt','בדיקת בלמים במוסך מורשה (רכב בן 15+)','לרכב שמלאו לו 15 שנים נדרשת בדיקת תקינות בלמים במוסך מורשה, והאישור מצורף לפני הטסט.']);
   if(c.test.need!==false)items.push(['tst',c.test.need===true?'req':'opt','טסט במכון רישוי','אחרי תשלום האגרה. בטסט מקבלים חותמת על רישיון הרכב. אם נכשלים, מתקנים וחוזרים (טסט חוזר בתשלום).']);
   items.push(['lic','opt','לשמור את הרישיון המחודש','הרישיון המשולם מופיע באזור האישי הממשלתי ונשלח למייל. הרישיון המודפס הוא רישיון רשמי.']);
   h+='<h2>רשימת בדיקה לחידוש</h2>';
@@ -448,12 +456,26 @@ function tick(k,v){S.ck=S.ck||{};S.ck[S.expiry]=S.ck[S.expiry]||{};S.ck[S.expiry
 
 /* ---------- settings ---------- */
 function fillSettings(){
+  $('f-type').value=vType(S);
+  $('f-model').value=S.model||'';
+  $('f-moto').innerHTML=MOTO_MODELS.map(function(o){return '<option value="'+o[0]+'">'+esc(o[1])+'</option>'}).join('');
+  $('f-moto').value=S.moto||'gen250';
+  typeChanged();
   $('f-name').value=S.name||'';$('f-plate').value=S.plate||'';$('f-expiry').value=S.expiry||'';$('f-lasttest').value=S.lastTest||'';$('f-firstreg').value=S.firstReg||'';$('f-usage').value=S.usage||'private';$('f-ins').value=S.ins||'';$('f-insco').value=S.insco||'';$('f-phone').value=S.phone||'';$('f-owner').value=S.owner||'';$('f-fuel').value=S.fuel||'auto';$('f-belt').value=S.belt||'unknown';var kp=kmPoints(S).pop();$('f-km').value=kp?kp.km:'';$('loadMsg').innerHTML='';
 }
 function saveSettings(){
+  S.type=$('f-type').value==='moto'?'moto':'car';
+  if(S.type==='moto'){S.moto=$('f-moto').value||'gen250';}
+  S.model=$('f-model').value.trim();
   S.name=$('f-name').value.trim();S.plate=$('f-plate').value.replace(/\D/g,'');S.expiry=$('f-expiry').value;S.lastTest=$('f-lasttest').value;S.firstReg=$('f-firstreg').value;S.usage=$('f-usage').value;S.ins=$('f-ins').value;S.insco=$('f-insco').value.trim();S.phone=$('f-phone').value.trim();S.owner=$('f-owner').value.trim();S.fuel=$('f-fuel').value;S.belt=$('f-belt').value;
   var kv_=$('f-km').value,lp=kmPoints(S).pop();if(kv_!==''&&(!lp||+kv_!==lp.km)){var dn=iso(today());S.km=(S.km||[]).filter(function(r){return r.d!==dn});S.km.push({d:dn,km:+kv_})}
   save();toast('נשמר');show('s-veh');
+}
+
+function typeChanged(){
+  var m=$('f-type').value==='moto';
+  $('motoBox').style.display=m?'block':'none';
+  $('carOnly').style.display=m?'none':'block';
 }
 
 /* ---------- registry (data.gov.il) ---------- */
@@ -745,7 +767,7 @@ document.addEventListener('DOMContentLoaded',function(){$('repBtn').onclick=repo
 /* ================= v2: vehicles ================= */
 function vname(v){return (v&&(v.name||v.model))||(v&&v.plate?fmtPlate(v.plate):'רכב חדש')}
 function selectVeh(id){var v=DB.v.filter(function(x){return x.id===id})[0];if(!v)return;S=v;DB.cur=id;save();show('s-veh')}
-function addVeh(){var v={id:'v'+Date.now().toString(36)};DB.v.push(v);S=v;DB.cur=v.id;save();show('s-settings')}
+function addVeh(t){var v={id:'v'+Date.now().toString(36)};if(t==='moto'){v.type='moto';v.moto='sr3'}DB.v.push(v);S=v;DB.cur=v.id;save();show('s-settings')}
 function delVeh(){
   if(!S.id)return;
   if(!confirm('למחוק את הרכב הזה מהטלפון? כולל התמונות, המסמכים, יומן הטיפולים ופרטי התאונה שלו.'))return;
@@ -772,16 +794,16 @@ function alertsHtml(v){
 function renderHome(){
   var h='';
   if(!DB.v.length){
-    h+='<div class="card hero"><div class="big">ברוך הבא 👋</div><div class="sub">כאן יופיעו כל הרכבים שלך. לכל רכב יש עולם משלו: מועדי חידוש רישיון, מעקב טיפולים, תזכורות, ממשק תאונה ובדיקת רכב. מוסיפים רכב לפי מספר רכב והפרטים נטענים אוטומטית ממאגר משרד התחבורה.</div><button class="btn" style="margin-top:12px" onclick="addVeh()">➕ הוספת רכב</button></div>';
+    h+='<div class="card hero"><div class="big">ברוך הבא 👋</div><div class="sub">כאן יופיעו כל הרכבים שלך. לכל רכב יש עולם משלו: מועדי חידוש רישיון, מעקב טיפולים, תזכורות, ממשק תאונה ובדיקת רכב. מוסיפים רכב לפי מספר רכב והפרטים נטענים אוטומטית ממאגר משרד התחבורה.</div><button class="btn" style="margin-top:12px" onclick="addVeh(\'car\')">➕ הוספת רכב</button><button class="btn sec" style="margin-top:10px" onclick="addVeh(\'moto\')">🏍️ הוספת אופנוע / קטנוע</button></div>';
   } else {
     h+='<h2>הרכבים שלי</h2>';
     DB.v.forEach(function(v){
       var al=vehAlerts(v),exp=pd(v.expiry),st='לא הוזן תוקף רישיון',cls='';
       if(exp){var l=dd(exp,today());st=l<0?'הרישיון פג לפני '+dayW(-l):'רישיון עד '+fd(exp)+' ('+dayW(l)+')';cls=l<0||l<=14?'bad':l<=60?'warn':'ok'}
       var bad=al.filter(function(x){return x.lvl==='bad'}).length;
-      h+='<button class="vcard '+cls+'" onclick="selectVeh(\''+v.id+'\')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+esc(vname(v))+'</b>'+(v.plate?plateHtml(v.plate):'')+'</div>'+(v.model&&v.name?'<div class="sub">'+esc(v.model)+'</div>':'')+'<div class="sub" style="margin-top:6px">'+st+'</div>'+(al.length?'<div class="vbadge '+(bad?'bad':'warn')+'">'+(bad?'⚠️':'🔔')+' '+al.length+' '+(al.length===1?'התראה':'התראות')+'</div>':'')+'</button>';
+      h+='<button class="vcard '+cls+'" onclick="selectVeh(\''+v.id+'\')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+(isMoto(v)?'🏍️ ':'')+esc(vname(v))+'</b>'+(v.plate?plateHtml(v.plate):'')+'</div>'+(v.model&&v.name?'<div class="sub">'+esc(v.model)+'</div>':'')+'<div class="sub" style="margin-top:6px">'+st+'</div>'+(al.length?'<div class="vbadge '+(bad?'bad':'warn')+'">'+(bad?'⚠️':'🔔')+' '+al.length+' '+(al.length===1?'התראה':'התראות')+'</div>':'')+'</button>';
     });
-    h+='<button class="btn sec" style="margin-top:4px" onclick="addVeh()">➕ הוספת רכב</button>';
+    h+='<button class="btn sec" style="margin-top:4px" onclick="addVeh(\'car\')">➕ הוספת רכב</button><button class="btn sec" style="margin-top:8px" onclick="addVeh(\'moto\')">🏍️ הוספת אופנוע / קטנוע</button>';
   }
   h+='<h2 style="margin-top:18px">קישורים רשמיים (gov.il)</h2>'+lk('חידוש רישיון רכב','https://www.gov.il/he/service/car_licence_renewal')+lk('העברת בעלות','https://www.gov.il/he/service/ownership-vehicles-transfer')+lk('מכוני רישוי מורשים','https://www.gov.il/he/Departments/DynamicCollectors/licensing-institutes')+lk('בירור ריקול','https://www.gov.il/he/service/recall-vehicle');
   $('s-home').innerHTML=h;
@@ -802,6 +824,89 @@ function fuelOf(v){
   return'petrol';
 }
 var FUEL_HE={petrol:'בנזין',diesel:'דיזל',hybrid:'היברידי',ev:'חשמלי',lpg:'גז'};
+
+/* ================= אופנוע / קטנוע: סוג, דגם ולוחות טיפולים ================= */
+function vType(v){return (v&&v.type==='moto')?'moto':'car'}
+function isMoto(v){return vType(v)==='moto'}
+var MOTO_MODELS=[['sr3','VOGE SR3 250 (לוח מהיצרן)'],['gen250','קטנוע כללי 250 סמ\"ק'],['gen125','קטנוע כללי 125-150 סמ\"ק'],['genmaxi','מקסי-סקוטר 300-400 סמ\"ק'],['other','דגם אחר (לוח כללי)']];
+var MOTO_SCHED={
+ sr3:{label:'VOGE SR3 250',int:5000,first:1000,
+  src:'לוח הטיפולים של VOGE SR3 מספר הרכב הרשמי (טבלת Maintenance plan, עמ 78) וגיליון מוסך VOGE. רוב השורות מהספר, וכמה מרווחים הושוו למוסכים ומסומנים.',
+  items:[
+   ['oil','שמן מנוע + מסנן שמן','🛢️',5000,6,'בספר הרכב: החלפה כל 5,000 ק\"מ או חצי שנה, והטיפול הראשון ב-1,000 ק\"מ. שמן 10W/40-SJ ומעלה.','ספר הרכב',[180,350]],
+   ['cvtbelt','רצועת וריאטור','⛓️',10000,0,'ברירת המחדל 10,000 ק\"מ, כמו שאמרת ומה שרוב המוסכים עושים. בספר היצרן: בדיקה ב-13 ו-19 אלף והחלפה ב-25 אלף; גיליון מוסך VOGE לאותו דגם: החלפה כל 20 אלף. אפשר לשנות כאן.','ספר היצרן + מוסך',[250,500]],
+   ['rollers','גלילים, סליידרים ופולי וריאטור','⚙️',12000,0,'בספר: החלפת גלילים/סליידרים ופולים ב-13, 25 ו-37 אלף ק\"מ. ברירת מחדל 12,000.','ספר היצרן',[200,400]],
+   ['cvtclean','ניקוי ובדיקת וריאטור','🧽',12000,0,'בספר: ניקוי ובדיקה של הווריאטור ב-13, 25 ו-37 אלף.','ספר היצרן',[100,250]],
+   ['valve','בדיקת מרווח שסתומים','🎚️',-1,0,'בספר: בדיקה בכל טיפול. מכוונים רק אם צריך (מרווח יניקה 0.10 מ\"מ, פליטה 0.15 מ\"מ).','ספר היצרן',[250,500]],
+   ['plug','מצת','⚡',18000,0,'בספר: החלפת מצת ב-19 וב-37 אלף ק\"מ (NGK CR8E). ברירת מחדל 18,000.','ספר היצרן',[60,150]],
+   ['gear','שמן תמסורת (דיפרנציאל)','🛠️',20000,0,'בספר: החלפה ב-25 אלף. גיליון המוסך: כל 20 אלף. ברירת מחדל 20,000, כ-0.25 ליטר.','ספר היצרן + מוסך',[60,120]],
+   ['cool','נוזל קירור','🧊',0,24,'החלפה כל שנתיים (בספר גם בקילומטראז\' גבוה). נוזל אורגני, לא מים.','ספר היצרן',[150,300]],
+   ['bfl','נוזל בלמים','💧',0,24,'DOT4, החלפה כל שנתיים גם אם לא נסעת הרבה.','ספר היצרן',[100,200]],
+   ['brake','בדיקת בלמים ורפידות','🛑',-1,0,'בדיקה בכל טיפול. מחליפים רפידות כשעוביין מתקרב לגבול.','ספר היצרן',[150,400]],
+   ['tire','צמיגים ולחץ אוויר','🛞',-1,0,'לחץ פעם בחודש: קדמי 220 קפ\"א, אחורי 240 קפ\"א ברכיבה לבד (260 עם נוסע). בדיקת שחיקה בכל טיפול.','ספר היצרן',[400,900]],
+   ['bat','בדיקת מצבר','🔋',6000,0,'בדיקת מתח בכל טיפול מהשנייה. מצבר 12V 9Ah.','ספר היצרן',[200,450]],
+   ['cable','כבל מצערת ושימון','🔗',-1,0,'שימון וכיוון בכל טיפול, החלפה ב-37 אלף.','ספר היצרן',[80,200]],
+   ['steer','מיסבי היגוי','🧭',12000,0,'בספר: שימון ובדיקת חופש ב-13, 25 ו-37 אלף.','ספר היצרן',[200,400]],
+   ['fuel','מסנן דלק וגוף מצערת','⛽',12000,0,'בדיקה וניקוי ב-13, 25 ו-37 אלף.','ספר היצרן',[150,350]],
+   ['fasten','הידוק ברגים ומכלולים','🔩',-1,0,'בדיקת הידוק בכל טיפול לפי טבלת המומנטים בספר (גלגלים, בלמים, מוט היגוי).','ספר היצרן',[0,0]]
+  ]},
+ gen250:{label:'קטנוע כללי 250',int:5000,first:1000,src:'לוח כללי לקטנוע 250 סמ\"ק, לא של יצרן מסוים. מבוסס על מנהג מוסכים בישראל. אפשר לערוך כל מרווח.',
+  items:[
+   ['oil','שמן מנוע + מסנן','🛢️',4000,6,'קטנועים קטנים מחליפים שמן כל 3,000-5,000 ק\"מ או חצי שנה.','לוח כללי',[150,300]],
+   ['cvtbelt','רצועת וריאטור','⛓️',12000,0,'ברירת מחדל 12,000 ק\"מ. בדוק בספר הדגם שלך, יש דגמים עם 10,000 ויש עם 20,000.','לוח כללי',[250,500]],
+   ['rollers','גלילים ופולי וריאטור','⚙️',12000,0,'מוחלפים בדרך כלל יחד עם הרצועה.','לוח כללי',[200,400]],
+   ['cvtclean','ניקוי וריאטור','🧽',12000,0,'ניקוי ובדיקה בכל החלפת רצועה.','לוח כללי',[100,250]],
+   ['valve','בדיקת מרווח שסתומים','🎚️',-1,0,'בדיקה תקופתית, כיוון לפי צורך.','לוח כללי',[250,500]],
+   ['plug','מצת','⚡',10000,0,'החלפה כל 10,000-12,000 ק\"מ.','לוח כללי',[60,150]],
+   ['gear','שמן תמסורת','🛠️',12000,0,'בקטנוע עם דיפרנציאל או תמסורת נפרדת.','לוח כללי',[60,120]],
+   ['cool','נוזל קירור','🧊',0,24,'רק בדגמים מקוררים בנוזל. החלפה כל שנתיים.','לוח כללי',[150,300]],
+   ['bfl','נוזל בלמים','💧',0,24,'DOT4, כל שנתיים.','לוח כללי',[100,200]],
+   ['brake','בלמים ורפידות','🛑',-1,0,'בדיקה בכל טיפול.','לוח כללי',[150,400]],
+   ['tire','צמיגים ולחץ אוויר','🛞',-1,0,'לחץ פעם בחודש, בדיקת שחיקה בכל טיפול.','לוח כללי',[400,900]],
+   ['bat','בדיקת מצבר','🔋',10000,0,'בדיקת מתח פעם בשנה לפחות.','לוח כללי',[200,450]],
+   ['cable','כבל מצערת','🔗',-1,0,'שימון וכיוון.','לוח כללי',[80,200]],
+   ['steer','מיסבי היגוי','🧭',12000,0,'שימון ובדיקת חופש.','לוח כללי',[200,400]],
+   ['fasten','הידוק ברגים','🔩',-1,0,'בדיקת הידוק כללית.','לוח כללי',[0,0]]
+  ]},
+ gen125:{label:'קטנוע כללי 125-150',int:4000,first:1000,src:'לוח כללי לקטנוע 125-150 סמ\"ק, לא של יצרן מסוים. אפשר לערוך.',
+  items:[
+   ['oil','שמן מנוע + מסנן','🛢️',4000,6,'החלפה כל 4,000 ק\"מ או חצי שנה.','לוח כללי',[120,250]],
+   ['cvtbelt','רצועת וריאטור','⛓️',10000,0,'ברירת מחדל 10,000 ק\"מ.','לוח כללי',[200,400]],
+   ['rollers','גלילים ופולי וריאטור','⚙️',10000,0,'יחד עם הרצועה.','לוח כללי',[150,350]],
+   ['cvtclean','ניקוי וריאטור','🧽',8000,0,'ניקוי ובדיקה.','לוח כללי',[80,200]],
+   ['valve','בדיקת מרווח שסתומים','🎚️',-1,0,'בדיקה תקופתית.','לוח כללי',[200,450]],
+   ['plug','מצת','⚡',10000,0,'החלפה כל 10,000 ק\"מ.','לוח כללי',[50,120]],
+   ['gear','שמן תמסורת','🛠️',10000,0,'בדגמים עם תמסורת נפרדת.','לוח כללי',[50,110]],
+   ['cool','נוזל קירור','🧊',0,24,'רק בדגמים מקוררים בנוזל.','לוח כללי',[150,300]],
+   ['bfl','נוזל בלמים','💧',0,24,'DOT4, כל שנתיים.','לוח כללי',[100,200]],
+   ['brake','בלמים ורפידות','🛑',-1,0,'בדיקה בכל טיפול.','לוח כללי',[120,350]],
+   ['tire','צמיגים ולחץ אוויר','🛞',-1,0,'לחץ פעם בחודש.','לוח כללי',[300,700]],
+   ['bat','בדיקת מצבר','🔋',8000,0,'בדיקת מתח.','לוח כללי',[180,400]],
+   ['cable','כבל מצערת','🔗',-1,0,'שימון וכיוון.','לוח כללי',[70,180]],
+   ['steer','מיסבי היגוי','🧭',12000,0,'שימון ובדיקת חופש.','לוח כללי',[180,380]],
+   ['fasten','הידוק ברגים','🔩',-1,0,'בדיקת הידוק כללית.','לוח כללי',[0,0]]
+  ]},
+ genmaxi:{label:'מקסי-סקוטר 300-400',int:6000,first:1000,src:'לוח כללי למקסי-סקוטר 300-400 סמ\"ק, לא של יצרן מסוים. אפשר לערוך.',
+  items:[
+   ['oil','שמן מנוע + מסנן','🛢️',6000,12,'החלפה כל 6,000 ק\"מ או שנה.','לוח כללי',[250,450]],
+   ['cvtbelt','רצועת וריאטור','⛓️',20000,0,'ברירת מחדל 20,000 ק\"מ.','לוח כללי',[400,800]],
+   ['rollers','גלילים ופולי וריאטור','⚙️',20000,0,'יחד עם הרצועה.','לוח כללי',[300,600]],
+   ['cvtclean','ניקוי וריאטור','🧽',12000,0,'ניקוי ובדיקה.','לוח כללי',[150,300]],
+   ['valve','בדיקת מרווח שסתומים','🎚️',-1,0,'בדיקה תקופתית.','לוח כללי',[350,700]],
+   ['plug','מצת','⚡',12000,0,'החלפה כל 12,000 ק\"מ.','לוח כללי',[80,200]],
+   ['gear','שמן תמסורת','🛠️',12000,0,'בדגמים עם תמסורת נפרדת.','לוח כללי',[80,160]],
+   ['cool','נוזל קירור','🧊',0,24,'החלפה כל שנתיים.','לוח כללי',[180,350]],
+   ['bfl','נוזל בלמים','💧',0,24,'DOT4, כל שנתיים.','לוח כללי',[120,250]],
+   ['brake','בלמים ורפידות','🛑',-1,0,'בדיקה בכל טיפול.','לוח כללי',[200,500]],
+   ['tire','צמיגים ולחץ אוויר','🛞',-1,0,'לחץ פעם בחודש, בדיקת שחיקה בכל טיפול.','לוח כללי',[600,1400]],
+   ['bat','בדיקת מצבר','🔋',12000,0,'בדיקת מתח.','לוח כללי',[250,500]],
+   ['cable','כבל מצערת','🔗',-1,0,'שימון וכיוון.','לוח כללי',[100,220]],
+   ['steer','מיסבי היגוי','🧭',12000,0,'שימון ובדיקת חופש.','לוח כללי',[250,450]],
+   ['fasten','הידוק ברגים','🔩',-1,0,'בדיקת הידוק כללית.','לוח כללי',[0,0]]
+  ]}
+};
+MOTO_SCHED.other=MOTO_SCHED.gen250;
+function motoSched(v){var k=(v&&v.moto)||'sr3';return MOTO_SCHED[k]||MOTO_SCHED.gen250}
 function kmPoints(v){
   var p=(v.km||[]).filter(function(r){return pd(r.d)&&r.km>=0}).sort(function(a,b){return pd(a.d)-pd(b.d)});
   return p;
@@ -870,28 +975,46 @@ function svcRows(v){
   });
   return rows;
 }
-var MS_LIST=[];for(var _i=1;_i<=40;_i++)MS_LIST.push(_i*15000);
+function svcInt(v){var x=+(v.iv0||0);if(x>0)return x;if(isMoto(v)){var m=motoSched(v);return (m&&m.int)||5000}return 15000}
+function svcMax(v){return isMoto(v)?120000:600000}
+function msList(v){var i=svcInt(v),mx=svcMax(v),L=[],m=isMoto(v)?motoSched(v):null;if(m&&m.first&&m.first<i)L.push(m.first);for(var M=i;M<=mx;M+=i)L.push(M);return L}
+function dueAt(ikm,M,int){if(!ikm||M<ikm)return false;var last=Math.floor(M/ikm)*ikm;return last>M-int}
 function msItems(v,M){
-  var f=fuelOf(v),L=[];
-  if(f!=='ev')L.push(['oil','החלפת שמן ומסנן שמן']);
-  L.push(['cab','מסנן מזגן'],['brk','בדיקת בלמים'],['tire','בדיקת צמיגים והחלפת מקומות'],['bat','בדיקת מצבר']);
-  if(M%30000===0){if(f!=='ev')L.push(['air','מסנן אוויר למנוע']);if(f==='diesel')L.push(['dfuel','מסנן סולר']);L.push(['bfl','נוזל בלמים'])}
-  if(M%60000===0){if(f==='petrol'||f==='hybrid'||f==='lpg')L.push(['plug','מצתים']);if(f!=='ev')L.push(['gear','שמן גיר']);L.push(['cool','נוזל קירור'])}
-  if(M%90000===0&&f!=='ev')L.push(['belt',v.belt==='chain'?'בדיקת שרשרת תזמון':'רצועת תזמון']);
-  return L;
+  if(isMoto(v)){
+    var m=motoSched(v),int=svcInt(v),L=[];
+    m.items.forEach(function(it){
+      var ov=v.iv&&v.iv[it[0]]&&v.iv[it[0]].km!=null?+v.iv[it[0]].km:null;
+      var km=ov!=null?ov:it[3],mo=it[4],due;
+      if(m.first&&M<=m.first)due=(it[0]==='oil'||it[0]==='brake'||it[0]==='tire'||it[0]==='fasten'||it[0]==='cable'||it[0]==='steer');
+      else if(km===-1)due=true;
+      else if(km>0)due=dueAt(km,M,int);
+      else if(mo)due=dueAt(20000,M,int);
+      else due=false;
+      if(due)L.push([it[0],it[1]]);
+    });
+    return L;
+  }
+  var f=fuelOf(v),in2=svcInt(v),L2=[];
+  if(f!=='ev')L2.push(['oil','החלפת שמן ומסנן שמן']);
+  L2.push(['cab','מסנן מזגן'],['brk','בדיקת בלמים'],['tire','בדיקת צמיגים והחלפת מקומות'],['bat','בדיקת מצבר']);
+  if(dueAt(30000,M,in2)){if(f!=='ev')L2.push(['air','מסנן אוויר למנוע']);if(f==='diesel')L2.push(['dfuel','מסנן סולר']);L2.push(['bfl','נוזל בלמים'])}
+  if(dueAt(60000,M,in2)){if(f==='petrol'||f==='hybrid'||f==='lpg')L2.push(['plug','מצתים']);if(f!=='ev')L2.push(['gear','שמן גיר']);L2.push(['cool','נוזל קירור'])}
+  if(dueAt(90000,M,in2)&&f!=='ev')L2.push(['belt',v.belt==='chain'?'בדיקת שרשרת תזמון':'רצועת תזמון']);
+  return L2;
 }
 function ensureMs(v){
-  if(v.msMig)return;v.ms=v.ms||{};
+  if(v.msMig2)return;v.ms=v.ms||{};
+  var int=svcInt(v),mx=svcMax(v);
   (v.log||[]).forEach(function(x){
-    if(x.km==null||x.k==='other')return;var M=Math.max(15000,Math.round(x.km/15000)*15000);
+    if(x.km==null||x.k==='other')return;var M=Math.max(int,Math.round(x.km/int)*int);if(M>mx)return;
     if(msItems(v,M).some(function(i){return i[0]===x.k})){v.ms[M]=v.ms[M]||{};v.ms[M][x.k]=true}
   });
-  v.msMig=1;
+  v.msMig2=1;
 }
 function msCount(v,M){ensureMs(v);var it=msItems(v,M),d=(v.ms[M]||{}),n=0;it.forEach(function(i){if(d[i[0]])n++});return{done:n,total:it.length}}
 function nextMs(v){
-  var ki=kmInfo(v);if(ki.cur==null)return null;
-  for(var i=0;i<MS_LIST.length;i++){var M=MS_LIST[i];if(M>=ki.cur-1){var c=msCount(v,M);return{M:M,left:M-ki.cur,done:c.done,total:c.total}}}
+  var ki=kmInfo(v);if(ki.cur==null)return null;var L=msList(v);
+  for(var i=0;i<L.length;i++){var M=L[i];if(M>=ki.cur-1){var c=msCount(v,M);return{M:M,left:M-ki.cur,done:c.done,total:c.total}}}
   return null;
 }
 
@@ -913,7 +1036,7 @@ function setKmYear(){var x=+$('ky-in').value;if(!(x>=1000&&x<=100000)){toast('ה
 function autoKmYear(){delete S.kmYear;save();toast('חזר להערכה אוטומטית');renderSvc()}
 function renderSvc(){
   var v=S,ki=kmInfo(v),h='';ensureMs(v);
-  h+='<div class="note bl">הנחיה כללית לפי סוג הדלק, לא לוח הטיפולים של היצרן לדגם שלך. לפרטים מדויקים: ספר הרכב או המוסך.</div>';
+  h+=isMoto(v)?'<div class="note bl">לוח טיפולים לקטנוע. הלוח של VOGE SR3 מבוסס על ספר הרכב של היצרן; לוחות בשם "כללי" הם ברירת מחדל שאפשר לערוך, לא של יצרן.</div>':'<div class="note bl">הנחיה כללית לפי סוג הדלק, לא לוח הטיפולים של היצרן לדגם שלך. לפרטים מדויקים: ספר הרכב או המוסך.</div>';
   h+='<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>קילומטראז\'</b><span style="font-size:18px;font-weight:800">'+(ki.cur!=null?(ki.est?'כ-':'')+fmtKm(ki.cur):'לא הוזן')+'</span></div>'+
     '<div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="km-in" inputmode="numeric" placeholder="עדכון מהמונה"><button class="btn small" onclick="addKm()">עדכון</button></div>'+
     '<div class="sub" style="margin-top:6px">התזכורת (2,000 ק"מ לפני) מחושבת לפי הקילומטראז\' האחרון שהזנת ומופיעה רק כשפותחים את האפליקציה.</div></div>';
@@ -921,13 +1044,19 @@ function renderSvc(){
   h+='<div class="card" style="padding:12px"><b>ק"מ בשנה</b><div class="sub">משמש להערכת התאריך שבו תגיע לטיפול הבא. '+(v.kmYear>0?'ערך שהגדרת.':'כרגע הערכה אוטומטית ('+esc(kiy.basis)+').')+'</div><div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="ky-in" inputmode="numeric" value="'+Math.round((v.kmYear>0?v.kmYear:kiy.perYear)/500)*500+'"><button class="btn small" onclick="setKmYear()">שמירה</button></div>'+(v.kmYear>0?'<button class="btn small sec" style="margin-top:8px" onclick="autoKmYear()">חזרה להערכה אוטומטית</button>':'')+'</div>';
   h+=remCard(v);
   h+='<div class="btns"><button class="btn small" onclick="exportIcs(\'svc\')">📅 הוספת תזכורת הטיפול ליומן</button></div>';
+  h+='<h2>בנה את טבלת הטיפולים</h2>';
+  if(isMoto(v)){
+    var msch=motoSched(v);
+    h+='<div class="card" style="padding:12px"><b>דגם הקטנוע</b><div class="sub">לפי הדגם נבחר הלוח שנכנס לכל טיפול.</div><select id="mm-sel" onchange="setMotoModel(this.value)">'+MOTO_MODELS.map(function(o){return '<option value="'+o[0]+'" '+(v.moto===o[0]?'selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select><div class="sub" style="margin-top:8px">'+esc(msch.src)+'</div>'+(v.moto==='sr3'?'':'<div class="sub" style="margin-top:6px">זה לוח כללי, לא של היצרן. אפשר לתקן כל מרווח בתוך הטיפול עצמו.</div>')+'<div class="sub" style="margin-top:6px">האפליקציה לא מחפשת לבד באינטרנט לוחות של דגמים אחרים. יש כאן את SR3 מהיצרן ולוחות כלליים, וכל מרווח ניתן לעריכה.</div></div>';
+  }
+  h+='<div class="card" style="padding:12px"><b>כל כמה ק"מ טיפול</b><div class="sub">לפי זה נבנית כל הטבלה. כרגע כל '+fmtKm(svcInt(v))+' ק"מ'+(isMoto(v)&&motoSched(v).first?' וטיפול ראשון ב-'+fmtKm(motoSched(v).first):'')+'.</div><div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="si-in" inputmode="numeric" step="500" value="'+svcInt(v)+'"><button class="btn small" onclick="setSvcInt()">שמירה</button></div><div class="sub" style="margin-top:6px">אם משנים מרווח, הסימונים הקיימים נשמרים לפי הקילומטראז׳ שלהם.</div></div>';
   h+='<h2>בחר טיפול</h2><div class="mgrid">';
   var nx=nextMs(v);
-  MS_LIST.forEach(function(M){
+  msList(v).forEach(function(M){
     var mc=msCost(v,M),c=msCount(v,M),cl=c.done===c.total?'ok':(ki.cur!=null&&M<ki.cur-1)?'past':(nx&&nx.M===M)?'warn now':'';
-    h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(M/1000)+'</b><span>אלף ק"מ</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small>'+(mc?'<em>כ-'+fR(mc)+'</em>':'')+((nx&&nx.M===M&&nx.done<nx.total)?'<small class="rm">🔔 '+sdt(svcRem(v).date)+'</small>':'')+'</button>';
+    h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(isMoto(v)&&motoSched(v).first===M?fmtKm(M):(M/1000))+'</b><span>'+(isMoto(v)&&motoSched(v).first===M?'טיפול ראשון':'אלף ק"מ')+'</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small>'+(mc?'<em>כ-'+fR(mc)+'</em>':'')+((nx&&nx.M===M&&nx.done<nx.total)?'<small class="rm">🔔 '+sdt(svcRem(v).date)+'</small>':'')+'</button>';
   });
-  h+='</div><div class="sub" style="margin:8px 2px">'+COST_NOTE+'</div><div class="sub" style="margin:8px 2px">הטיפולים ממשיכים עד 600 אלף ק"מ. ירוק: הכל סומן. מקווקו: הקילומטראז\' כבר עבר ולא הכל סומן. צהוב: הטיפול הקרוב.</div>';
+  h+='</div><div class="sub" style="margin:8px 2px">'+COST_NOTE+'</div><div class="sub" style="margin:8px 2px">הטיפולים ממשיכים עד '+fmtKm(svcMax(v))+'. ירוק: הכל סומן. מקווקו: הקילומטראז\' כבר עבר ולא הכל סומן. צהוב: הטיפול הקרוב.</div>';
   $('s-svc').innerHTML=h;
   var e=document.querySelector('#s-svc .ms.now');if(e)setTimeout(function(){e.scrollIntoView({block:'center'})},60);
 }
@@ -962,6 +1091,7 @@ var COST={
 };
 function fR(r){return '<bdi dir="ltr">₪'+r[0].toLocaleString('en-US')+'–'+r[1].toLocaleString('en-US')+'</bdi>'}
 function msCost(v,M){
+  if(isMoto(v))return msCostMoto(v,M);
   var f=fuelOf(v);if(f==='ev')return null;
   var lo,hi;
   if(M%60000===0){lo=900;hi=2500}else if(M%30000===0){lo=700;hi=1400}else{lo=450;hi=850}
@@ -970,15 +1100,35 @@ function msCost(v,M){
   return [lo,hi];
 }
 var COST_NOTE='עלויות משוערות כולל עבודה, חלקים ומע"מ, במוסך כללי, לפי מחירונים ישראליים מ-2026 (bdokcar, דפי זהב, מידרג). משתנה לפי רכב ומוסך. מוסך מורשה יבואן יקר יותר. בקש הצעה בכתב.';
+function motoMeta(k){var m=motoSched(S);for(var i=0;i<m.items.length;i++)if(m.items[i][0]===k)return m.items[i];return null}
+function ivOf(k){var o=S.iv&&S.iv[k];return (o&&o.km!=null)?+o.km:null}
+function setIv(k,val){var n=parseInt(val,10);if(!(n>=500&&n<=100000)){toast('מרווח בין 500 ל-100,000 ק"מ');return}S.iv=S.iv||{};S.iv[k]=S.iv[k]||{};S.iv[k].km=n;save();toast('המרווח עודכן');renderSvm()}
+function resetIv(k){if(S.iv&&S.iv[k]){delete S.iv[k].km;save()}renderSvm()}
+function msCostMoto(v,M){var lo=0,hi=0,any=false;msItems(v,M).forEach(function(i){var mt=motoMeta(i[0]);if(mt&&mt[7]&&mt[7][1]>0){lo+=mt[7][0];hi+=mt[7][1];any=true}});return any?[lo,hi]:null}
+function setSvcInt(){var x=parseInt($('si-in').value,10);if(!(x>=1000&&x<=100000)){toast('מרווח בין 1,000 ל-100,000 ק"מ');return}S.iv0=x;save();toast('נשמר: טיפול כל '+fmtKm(x)+' ק"מ');renderSvc()}
+function setMotoModel(m){S.moto=m;save();toast('הלוח הוחלף');renderSvc()}
 var curM=15000,openI={};
 function openMs(M){curM=M;openI={};show('s-svm')}
 function renderSvm(){
-  var v=S,d=v.ms[curM]||{},h='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק"מ. מסמנים מה הוחלף או נבדק. לחיצה על i מסבירה מתי, איך וכמה זה בערך עולה.</div>';
-  var nx_=nextMs(v);if(nx_&&nx_.M===curM)h+=remCard(v);var mt=msCost(v,curM);if(mt)h+='<div class="card" style="padding:10px 14px"><b>עלות משוערת לטיפול כולו: כ-'+fR(mt)+'</b><div class="sub">'+COST_NOTE+'</div></div>';
+  var v=S,d=v.ms[curM]||{},h='';
+  if(isMoto(v)){h+='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק"מ. לוח: '+esc(motoSched(v).label)+'. מסמנים מה הוחלף או נבדק, ואפשר לשנות כל מרווח.</div>';}
+  else{h+='<div class="note bl">מה נדרש בטיפול '+fmtKm(curM)+' ק"מ. מסמנים מה הוחלף או נבדק. לחיצה על i מסבירה מתי, איך וכמה זה בערך עולה.</div>';}
+  var nx_=nextMs(v);if(nx_&&nx_.M===curM)h+=remCard(v);
+  var mt=msCost(v,curM);if(mt)h+='<div class="card" style="padding:10px 14px"><b>עלות משוערת לטיפול כולו: כ-'+fR(mt)+'</b><div class="sub">'+COST_NOTE+'</div></div>';
   msItems(v,curM).forEach(function(i){
+    var mm=isMoto(v)?motoMeta(i[0]):null;
     var inf=INFO[i[0]]||['',''],cs=COST[i[0]]||{r:null,t:''};
-    h+='<div class="row '+(d[i[0]]?'opt':'req')+'"><input type="checkbox" '+(d[i[0]]?'checked':'')+' onchange="tickMs(\''+i[0]+'\',this.checked)"><div class="t">'+i[1]+'<span class="cst">'+(cs&&cs.r?'כ-'+fR(cs.r):'כלול בטיפול')+'</span></div><button class="q" style="font-family:serif;font-style:italic" onclick="toggleI(\''+i[0]+'\')">i</button></div>'+
-      '<div class="bub '+(openI[i[0]]?'on':'')+'"><b>מתי מחליפים</b><br>'+inf[0]+'<br><b>איך</b><br>'+inf[1]+'<br><b>עלות משוערת כולל עבודה</b><br>'+(cs.r?'כ-'+fR(cs.r)+'. ':'')+cs.t+'<br><span class="sub">הערכה גסה, משתנה לפי רכב ומוסך. הנחיה כללית, לא לוח היצרן לדגם שלך.</span></div>';
+    var cur=mm?(ivOf(i[0])!=null?ivOf(i[0]):mm[3]):null;
+    var cst=mm?(mm[7]&&mm[7][1]>0?'כ-'+fR(mm[7]):'כלול בטיפול'):(cs&&cs.r?'כ-'+fR(cs.r):'כלול בטיפול');
+    var bub;
+    if(mm){
+      bub='<b>מתי</b><br>'+mm[5]+'<br><span class="sub">מקור: '+mm[6]+'</span>'+(mm[4]?'<br><span class="sub">וגם לפי זמן: כל '+mm[4]+' חודשים</span>':'')+
+        '<div style="display:flex;gap:6px;margin-top:8px"><input type="number" id="iv-'+i[0]+'" value="'+((cur&&cur>0)?cur:'')+'" step="500" inputmode="numeric"><button class="btn small" onclick="setIv(\''+i[0]+'\',document.getElementById(\'iv-'+i[0]+'\').value)">מרווח בק"מ</button>'+(ivOf(i[0])!=null?'<button class="btn small sec" onclick="resetIv(\''+i[0]+'\')">איפוס לברירת מחדל</button>':'')+'</div>';
+    } else {
+      bub='<b>מתי מחליפים</b><br>'+inf[0]+'<br><b>איך</b><br>'+inf[1]+'<br><b>עלות משוערת כולל עבודה</b><br>'+(cs.r?'כ-'+fR(cs.r)+'. ':'')+cs.t+'<br><span class="sub">הערכה גסה, משתנה לפי רכב ומוסך. הנחיה כללית, לא לוח היצרן לדגם שלך.</span>';
+    }
+    h+='<div class="row '+(d[i[0]]?'opt':'req')+'"><input type="checkbox" '+(d[i[0]]?'checked':'')+' onchange="tickMs(\''+i[0]+'\',this.checked)"><div class="t">'+i[1]+'<span class="cst">'+(mm&&cur?(cur<0?'כל טיפול · ':'כל '+fmtKm(cur)+' ק"מ · '):'')+cst+'</span></div><button class="q" style="font-family:serif;font-style:italic" onclick="toggleI(\''+i[0]+'\')">i</button></div>'+
+      '<div class="bub '+(openI[i[0]]?'on':'')+'">'+bub+'</div>';
   });
   h+='<div class="btns" style="margin-top:8px"><button class="btn small sec" onclick="tickAll(true)">סימון הכל</button><button class="btn small sec" onclick="tickAll(false)">ניקוי</button></div>';
   $('s-svm').innerHTML=h;
