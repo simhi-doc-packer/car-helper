@@ -976,7 +976,7 @@ function svcRows(v){
   return rows;
 }
 function svcInt(v){var x=+(v.iv0||0);if(x>0)return x;if(isMoto(v)){var m=motoSched(v);return (m&&m.int)||5000}return 15000}
-function svcMax(v){return isMoto(v)?150000:600000}
+function svcMax(v){return isMoto(v)?150000:400000}
 function msList(v){var i=svcInt(v),mx=svcMax(v),L=[],m=isMoto(v)?motoSched(v):null;if(m&&m.first&&m.first<i)L.push(m.first);for(var M=i;M<=mx;M+=i)L.push(M);return L}
 function dueAt(ikm,M,int){if(!ikm||M<ikm)return false;var last=Math.floor(M/ikm)*ikm;return last>M-int}
 function msGroups(v,M){
