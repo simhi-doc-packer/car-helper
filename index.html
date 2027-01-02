@@ -847,7 +847,7 @@ function renderHome(){
   var h='';
   if(!DB.v.length){
     h+='<div class="card hero"><div class="big">ברוך הבא 👋</div><div class="sub">כאן יופיעו כל הרכבים שלך. לכל רכב יש עולם משלו: מועדי חידוש רישיון, מעקב טיפולים, תזכורות, ממשק תאונה ובדיקת רכב. מוסיפים רכב לפי מספר רכב והפרטים נטענים אוטומטית ממאגר משרד התחבורה.</div><button class="btn" style="margin-top:12px" onclick="addVeh(\'car\')">➕ הוספת רכב</button><button class="btn sec" style="margin-top:10px" onclick="addVeh(\'moto\')">🏍️ הוספת אופנוע / קטנוע</button></div>';
-    h+='<div class="card" style="margin-top:14px"><b>הרכבים שהיו כאן לא נמצאו</b><div class="sub">האפליקציה שומרת את הנתונים רק בזיכרון של הדפדפן שבו היא נפתחת. אם היא נפתחה מדפדפן אחר (למשל מתוך וואטסאפ במקום ספארי או אייקון במסך הבית), או אם הדפדפן ניקה נתונים, הרכבים לא יופיעו כאן. הנתונים בדפדפן המקורי לא נמחקו.</div>'+
+    h+='<div class="card" style="margin-top:14px"><b>הרכבים לא מופיעים?</b><div class="sub">האפליקציה שומרת הכול בזיכרון של הדפדפן שבו היא נפתחת. אם הוספת רכבים קודם והם לא כאן, כנראה שהיא נפתחה מדפדפן אחר (למשל מתוך וואטסאפ במקום ספארי או האייקון במסך הבית), או שהדפדפן ניקה נתונים. הכי בטוח לפתוח אותה באותו אופן שבו פתחת אותה אז. אפשר גם לייבא קובץ גיבוי, ואם אין כזה, לשחזר את הקטנוע בלחיצה.</div>'+
       (hasBak()?'<button class="btn small" style="margin-top:10px" onclick="location.reload()">🔄 טעינה מחדש מהגיבוי הפנימי</button>':'')+
       '<button class="btn small '+(hasBak()?'sec':'')+'" style="margin-top:10px" onclick="document.getElementById(\'bakIn\').click()">⬆️ ייבוא מגיבוי (קובץ)</button>'+
       '<button class="btn small sec" style="margin-top:10px" onclick="restoreSr3()">🏍️ שחזור הקטנוע VOGE SR3 250</button></div>';
