@@ -25,7 +25,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 2
 .screen{display:none}.screen.on{display:block}
 .card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #00000012}
 .hero{background:linear-gradient(135deg,#fff,#ffecec);border:1px solid var(--line)}
-.plate{display:inline-flex;align-items:center;direction:ltr;background:#ffd400;border:2px solid #222;border-radius:8px;padding:2px 10px 2px 2px;font-weight:800;font-size:20px;letter-spacing:2px}
+.plate{display:inline-flex;align-items:center;direction:ltr;white-space:nowrap;background:#ffd400;border:2px solid #222;border-radius:8px;padding:2px 10px 2px 2px;font-weight:800;font-size:20px;letter-spacing:2px}
+@media(max-width:420px){.plate{font-size:16px;letter-spacing:1px}}
 .plate i{background:#1b4fbf;color:#fff;font-style:normal;font-size:10px;padding:5px 4px;border-radius:5px 0 0 5px;margin-right:8px;letter-spacing:0}
 .big{font-size:22px;font-weight:800;margin:10px 0 4px}
 .sub{color:var(--mut);font-size:14px;line-height:1.45}
