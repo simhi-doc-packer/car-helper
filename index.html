@@ -162,6 +162,13 @@ details ul{margin:6px 0;padding-right:20px}
     </div>
     <button class="btn" onclick="saveSettings()">שמירה</button>
     <button class="btn sec" style="margin-top:10px" onclick="delVeh()">מחיקת הרכב הזה מהטלפון</button>
+    <div class="card" style="margin-top:18px">
+      <b>גיבוי ושחזור</b>
+      <div class="sub">הנתונים נשמרים רק בזיכרון של הדפדפן הזה. ייצוא שומר קובץ בטלפון, ואפשר לייבא אותו מחדש בכל דפדפן או אחרי שהדפדפן ניקה נתונים.</div>
+      <div class="btns" style="margin-top:10px"><button class="btn small" onclick="exportBackup()">⬇️ ייצוא גיבוי לקובץ</button><button class="btn small sec" onclick="document.getElementById('bakIn').click()">⬆️ ייבוא מגיבוי</button></div>
+      <input type="file" id="bakIn" accept="application/json,.json" style="display:none" onchange="importBackup(this)">
+      <div class="sub" style="margin-top:8px" id="bakMsg"></div>
+    </div>
   </section>
 
   <!-- ACCIDENT -->
@@ -326,15 +333,56 @@ details ul{margin:6px 0;padding-right:20px}
 <script>
 'use strict';
 var $=function(i){return document.getElementById(i)};
-var KEY='carapp_v2',KEY1='carapp_v1';
+var KEY='carapp_v2',KEY1='carapp_v1',KEYB='carapp_v2_bak';
+var delIds={},restoredFrom='';
 var DB=loadDB();
 var S=(DB.v.filter(function(x){return x.id===DB.cur})[0])||{};
+function readKey(k){try{var d=JSON.parse(localStorage.getItem(k));if(d&&d.v&&d.v.length)return d}catch(e){}return null}
 function loadDB(){
-  try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v)return d}catch(e){}
+  var d=readKey(KEY);if(d)return d;
+  var b=readKey(KEYB);
+  if(b){restoredFrom='bak';return{v:b.v,cur:b.cur||null}}
   try{var o=JSON.parse(localStorage.getItem(KEY1));if(o&&Object.keys(o).length){o.id='v1';return{v:[o],cur:null}}}catch(e){}
   return{v:[],cur:null};
 }
-function save(){if(S&&S.id){var k=DB.v.map(function(x){return x.id}).indexOf(S.id);if(k>=0)DB.v[k]=S}localStorage.setItem(KEY,JSON.stringify(DB))}
+function save(){
+  if(S&&S.id){var k=DB.v.map(function(x){return x.id}).indexOf(S.id);if(k>=0)DB.v[k]=S}
+  try{var d=JSON.parse(localStorage.getItem(KEY));
+    if(d&&d.v&&d.v.length){d.v.forEach(function(x){if(x&&x.id&&!delIds[x.id]&&!DB.v.some(function(y){return y.id===x.id}))DB.v.push(x)})}
+  }catch(e){}
+  try{
+    localStorage.setItem(KEY,JSON.stringify(DB));
+    if(DB.v.length)localStorage.setItem(KEYB,JSON.stringify({t:Date.now(),v:DB.v,cur:DB.cur}));
+  }catch(e){toast('השמירה נכשלה: אין מקום פנוי באחסון הדפדפן')}
+}
+function hasBak(){try{var b=JSON.parse(localStorage.getItem(KEYB));return !!(b&&b.v&&b.v.length)}catch(e){return false}}
+function backupName(){var d=today();return 'car-helper-backup-'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.json'}
+function exportBackup(){
+  if(!DB.v.length){toast('אין רכבים לייצוא');return}
+  try{dl(new Blob([JSON.stringify({app:'car-helper',v:DB.v,cur:DB.cur,at:new Date().toISOString()},null,1)],{type:'application/json'}),backupName());toast('הגיבוי ירד לתיקיית ההורדות')}catch(e){toast('הייצוא נכשל')}
+}
+function importBackup(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(String(r.result));
+      var vs=(d&&d.v)||(Array.isArray(d)?d:null);
+      if(!vs||!vs.length)throw new Error('empty');
+      var added=0;
+      vs.forEach(function(x){if(!x||!x.id)return;var i=DB.v.map(function(y){return y.id}).indexOf(x.id);if(i>=0)DB.v[i]=x;else{DB.v.push(x);added++}});
+      if(!DB.v.filter(function(x){return x.id===DB.cur}).length)DB.cur=DB.v[0].id;
+      S=DB.v.filter(function(x){return x.id===DB.cur})[0]||{};
+      save();toast(added?('יובאו '+added+' רכבים'):'הגיבוי עודכן');show('s-home');
+    }catch(e){toast('הקובץ לא נראה כמו גיבוי של האפליקציה')}
+    inp.value='';
+  };
+  r.readAsText(f);
+}
+function restoreSr3(){
+  var v={id:'v'+Date.now().toString(36),type:'moto',moto:'sr3',model:'VOGE SR3 250',plate:'33173204'};
+  DB.v.push(v);S=v;DB.cur=v.id;save();toast('הקטנוע שוחזר');show('s-svc');
+}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2800)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
@@ -352,6 +400,7 @@ function show(id){
   $('hlogo').style.display=id==='s-home'?'flex':'none';
   $('homeBanner').style.display=id==='s-veh'?'block':'none';
   $('main').scrollTop=0;
+  try{
   if(id==='s-home')renderHome();if(id==='s-veh')renderVeh();if(id==='s-svc')renderSvc();if(id==='s-svm')renderSvm();
   if(id==='s-settings')fillSettings();
   if(id==='s-accident')renderCubes();
@@ -360,6 +409,7 @@ function show(id){
   if(id==='a-details')fillDetails();
   if(id==='a-report')repSummary();
   if(id==='s-check'&&!$('visual').innerHTML)renderVisual();
+  }catch(e){try{console.error(e)}catch(_){};toast('שגיאה בהצגת המסך. אפשר לרענן את הדף.')}
   try{history.replaceState(null,'','#'+id)}catch(e){}
 }
 function goBack(){var p=PARENT[cur]||'s-home';if(p==='s-veh'&&!S.id)p='s-home';show(p)}
@@ -368,7 +418,7 @@ function closeMenu(){$('drawer').classList.remove('on');$('veil').classList.remo
 function go(id){closeMenu();show(id)}
 
 /* ---------- dates ---------- */
-function pd(s){if(!s)return null;var p=s.split('-');if(p.length<3)return null;return new Date(+p[0],+p[1]-1,+p[2],12)}
+function pd(s){if(!s||typeof s!=='string')return null;var p=s.split('-');if(p.length<3)return null;var d=new Date(+p[0],+p[1]-1,+p[2],12);return isNaN(d)?null:d}
 function fd(d){if(!d)return'';return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}
 function today(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate(),12)}
 function dd(a,b){return Math.round((a-b)/864e5)}
@@ -772,7 +822,9 @@ function delVeh(){
   if(!S.id)return;
   if(!confirm('למחוק את הרכב הזה מהטלפון? כולל התמונות, המסמכים, יומן הטיפולים ופרטי התאונה שלו.'))return;
   var id=S.id;Promise.all([idbSet('photos',[]),idbSet('docs',[])]).catch(function(){});
-  DB.v=DB.v.filter(function(x){return x.id!==id});DB.cur=null;S={};save();toast('הרכב נמחק');show('s-home');
+  delIds[id]=1;DB.v=DB.v.filter(function(x){return x.id!==id});DB.cur=null;S={};save();
+  if(!DB.v.length){try{localStorage.removeItem(KEYB)}catch(e){}}
+  toast('הרכב נמחק');show('s-home');
 }
 function vehAlerts(v){
   var out=[],t=today();
@@ -795,13 +847,20 @@ function renderHome(){
   var h='';
   if(!DB.v.length){
     h+='<div class="card hero"><div class="big">ברוך הבא 👋</div><div class="sub">כאן יופיעו כל הרכבים שלך. לכל רכב יש עולם משלו: מועדי חידוש רישיון, מעקב טיפולים, תזכורות, ממשק תאונה ובדיקת רכב. מוסיפים רכב לפי מספר רכב והפרטים נטענים אוטומטית ממאגר משרד התחבורה.</div><button class="btn" style="margin-top:12px" onclick="addVeh(\'car\')">➕ הוספת רכב</button><button class="btn sec" style="margin-top:10px" onclick="addVeh(\'moto\')">🏍️ הוספת אופנוע / קטנוע</button></div>';
+    h+='<div class="card" style="margin-top:14px"><b>הרכבים שהיו כאן לא נמצאו</b><div class="sub">האפליקציה שומרת את הנתונים רק בזיכרון של הדפדפן שבו היא נפתחת. אם היא נפתחה מדפדפן אחר (למשל מתוך וואטסאפ במקום ספארי או אייקון במסך הבית), או אם הדפדפן ניקה נתונים, הרכבים לא יופיעו כאן. הנתונים בדפדפן המקורי לא נמחקו.</div>'+
+      (hasBak()?'<button class="btn small" style="margin-top:10px" onclick="location.reload()">🔄 טעינה מחדש מהגיבוי הפנימי</button>':'')+
+      '<button class="btn small '+(hasBak()?'sec':'')+'" style="margin-top:10px" onclick="document.getElementById(\'bakIn\').click()">⬆️ ייבוא מגיבוי (קובץ)</button>'+
+      '<button class="btn small sec" style="margin-top:10px" onclick="restoreSr3()">🏍️ שחזור הקטנוע VOGE SR3 250</button></div>';
   } else {
     h+='<h2>הרכבים שלי</h2>';
     DB.v.forEach(function(v){
+      try{
       var al=vehAlerts(v),exp=pd(v.expiry),st='לא הוזן תוקף רישיון',cls='';
       if(exp){var l=dd(exp,today());st=l<0?'הרישיון פג לפני '+dayW(-l):'רישיון עד '+fd(exp)+' ('+dayW(l)+')';cls=l<0||l<=14?'bad':l<=60?'warn':'ok'}
       var bad=al.filter(function(x){return x.lvl==='bad'}).length;
       h+='<button class="vcard '+cls+'" onclick="selectVeh(\''+v.id+'\')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+(isMoto(v)?'🏍️ ':'')+esc(vname(v))+'</b>'+(v.plate?plateHtml(v.plate):'')+'</div>'+(v.model&&v.name?'<div class="sub">'+esc(v.model)+'</div>':'')+'<div class="sub" style="margin-top:6px">'+st+'</div>'+(al.length?'<div class="vbadge '+(bad?'bad':'warn')+'">'+(bad?'⚠️':'🔔')+' '+al.length+' '+(al.length===1?'התראה':'התראות')+'</div>':'')+'</button>';
+      }catch(e){try{console.error(e)}catch(_){}
+        h+='<button class="vcard" onclick="selectVeh(\''+(v&&v.id)+'\')"><b style="font-size:17px">'+esc(vname(v))+'</b><div class="sub">לא הצלחתי לקרוא את הנתונים של הרכב הזה. לחיצה פותחת אותו.</div></button>'}
     });
     h+='<button class="btn sec" style="margin-top:4px" onclick="addVeh(\'car\')">➕ הוספת רכב</button><button class="btn sec" style="margin-top:8px" onclick="addVeh(\'moto\')">🏍️ הוספת אופנוע / קטנוע</button>';
   }
@@ -908,7 +967,8 @@ var MOTO_SCHED={
 MOTO_SCHED.other=MOTO_SCHED.gen250;
 function motoSched(v){var k=(v&&v.moto)||'sr3';return MOTO_SCHED[k]||MOTO_SCHED.gen250}
 function kmPoints(v){
-  var p=(v.km||[]).filter(function(r){return pd(r.d)&&r.km>=0}).sort(function(a,b){return pd(a.d)-pd(b.d)});
+  var a=Object.prototype.toString.call(v.km)==='[object Array]'?v.km:[];
+  var p=a.filter(function(r){return r&&pd(r.d)&&r.km>=0}).sort(function(a,b){return pd(a.d)-pd(b.d)});
   return p;
 }
 function kmInfo(v){
@@ -1327,6 +1387,10 @@ function regKmReading(a,h){
 
 /* ---------- init ---------- */
 (function(){
+  if(restoredFrom==='bak'){
+    try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}
+    setTimeout(function(){toast('הרכבים שוחזרו מהגיבוי הפנימי של האפליקציה')},600);
+  }
   var h=(location.hash||'').slice(1);
   show(TITLES[h]&&(h==='s-home'||h==='s-fees'||h==='s-about'||(S.id&&h!=='s-svm'))?h:'s-home');
 })();
