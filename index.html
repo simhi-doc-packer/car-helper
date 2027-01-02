@@ -1025,6 +1025,7 @@ function svcRem(v){
   return {um:um,ki:ki,soon:soon,date:d,done:um.done>=um.total};
 }
 function sdt(d){return d.getDate()+'.'+(d.getMonth()+1)}
+function sdt2(d){return d.getDate()+'.'+(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)}
 function remCard(v){
   var r=svcRem(v);if(!r||r.done)return '';
   var y=fmtKm(r.ki.perYear),h='<div class="card" style="padding:12px;background:#fff0c9"><b>🔔 תזכורת לפני הטיפול הבא ('+fmtKm(r.um.M)+' ק"מ)</b>';
@@ -1036,7 +1037,7 @@ function remCard(v){
 function setKmYear(){var x=+$('ky-in').value;if(!(x>=1000&&x<=100000)){toast('הזן מספר בין 1,000 ל-100,000');return}S.kmYear=Math.round(x);save();toast('נשמר');renderSvc()}
 function autoKmYear(){delete S.kmYear;save();toast('חזר להערכה אוטומטית');renderSvc()}
 function renderSvc(){
-  var v=S,ki=kmInfo(v),h='';ensureMs(v);
+  var v=S,ki=kmInfo(v),h='';ensureMs(v);docsApply(v);ki=kmInfo(v);
   h+=isMoto(v)?'<div class="note bl">לוח טיפולים לקטנוע. הלוח של VOGE SR3 מבוסס על ספר הרכב של היצרן; לוחות בשם "כללי" הם ברירת מחדל שאפשר לערוך, לא של יצרן.</div>':'<div class="note bl">הנחיה כללית לפי סוג הדלק, לא לוח הטיפולים של היצרן לדגם שלך. לפרטים מדויקים: ספר הרכב או המוסך.</div>';
   h+='<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>קילומטראז\'</b><span style="font-size:18px;font-weight:800">'+(ki.cur!=null?(ki.est?'כ-':'')+fmtKm(ki.cur):'לא הוזן')+'</span></div>'+
     '<div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="km-in" inputmode="numeric" placeholder="עדכון מהמונה"><button class="btn small" onclick="addKm()">עדכון</button></div>'+
@@ -1045,6 +1046,7 @@ function renderSvc(){
   h+='<div class="card" style="padding:12px"><b>ק"מ בשנה</b><div class="sub">משמש להערכת התאריך שבו תגיע לטיפול הבא. '+(v.kmYear>0?'ערך שהגדרת.':'כרגע הערכה אוטומטית ('+esc(kiy.basis)+').')+'</div><div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="ky-in" inputmode="numeric" value="'+Math.round((v.kmYear>0?v.kmYear:kiy.perYear)/500)*500+'"><button class="btn small" onclick="setKmYear()">שמירה</button></div>'+(v.kmYear>0?'<button class="btn small sec" style="margin-top:8px" onclick="autoKmYear()">חזרה להערכה אוטומטית</button>':'')+'</div>';
   h+=remCard(v);
   h+='<div class="btns"><button class="btn small" onclick="exportIcs(\'svc\')">📅 הוספת תזכורת הטיפול ליומן</button></div>';
+  h+=renderDocs(v);
   h+='<h2>בנה את טבלת הטיפולים</h2>';
   if(isMoto(v)){
     var msch=motoSched(v);
@@ -1053,9 +1055,10 @@ function renderSvc(){
   h+='<div class="card" style="padding:12px"><b>כל כמה ק"מ טיפול</b><div class="sub">לפי זה נבנית כל הטבלה. כרגע כל '+fmtKm(svcInt(v))+' ק"מ'+(isMoto(v)&&motoSched(v).first?' וטיפול ראשון ב-'+fmtKm(motoSched(v).first):'')+'.</div><div style="display:flex;gap:8px;margin-top:8px"><input type="number" id="si-in" inputmode="numeric" step="500" value="'+svcInt(v)+'"><button class="btn small" onclick="setSvcInt()">שמירה</button></div><div class="sub" style="margin-top:6px">אם משנים מרווח, הסימונים הקיימים נשמרים לפי הקילומטראז׳ שלהם.</div></div>';
   h+='<h2>בחר טיפול</h2><div class="mgrid">';
   var nx=nextMs(v);
+  var dmap={};if(isSR3(v)){docMsList(v).forEach(function(o){dmap[o.M]=o.s})}
   msList(v).forEach(function(M){
     var mc=msCost(v,M),c=msCount(v,M),cl=c.done===c.total?'ok':(ki.cur!=null&&M<ki.cur-1)?'past':(nx&&nx.M===M)?'warn now':'';
-    h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(isMoto(v)&&motoSched(v).first===M?fmtKm(M):(M/1000))+'</b><span>'+(isMoto(v)&&motoSched(v).first===M?'טיפול ראשון':'אלף ק"מ')+'</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small>'+(mc?'<em>כ-'+fR(mc)+'</em>':'')+((nx&&nx.M===M&&nx.done<nx.total)?'<small class="rm">🔔 '+sdt(svcRem(v).date)+'</small>':'')+'</button>';
+    h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(isMoto(v)&&motoSched(v).first===M?fmtKm(M):(M/1000))+'</b><span>'+(isMoto(v)&&motoSched(v).first===M?'טיפול ראשון':'אלף ק"מ')+'</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small>'+(mc?'<em>כ-'+fR(mc)+'</em>':'')+((nx&&nx.M===M&&nx.done<nx.total)?'<small class="rm">🔔 '+sdt(svcRem(v).date)+'</small>':'')+(dmap[M]?'<small style="color:#1a7f37">✓ בוצע '+sdt2(pd(dmap[M].d))+'</small>':'')+'</button>';
   });
   h+='</div><div class="sub" style="margin:8px 2px">'+(isMoto(v)?MOTO_COST_NOTE:COST_NOTE)+'</div><div class="sub" style="margin:8px 2px">הטיפולים ממשיכים עד '+fmtKm(svcMax(v))+'. ירוק: הכל סומן. מקווקו: הקילומטראז\' כבר עבר ולא הכל סומן. צהוב: הטיפול הקרוב.</div>';
   $('s-svc').innerHTML=h;
@@ -1118,6 +1121,71 @@ function msCostMoto(v,M){
 }
 function setSvcInt(){var x=parseInt($('si-in').value,10);if(!(x>=1000&&x<=100000)){toast('מרווח בין 1,000 ל-100,000 ק"מ');return}S.iv0=x;save();toast('נשמר: טיפול כל '+fmtKm(x)+' ק"מ');renderSvc()}
 function setMotoModel(m){S.moto=m;save();toast('הלוח הוחלף');renderSvc()}
+
+/* ================= SR3: טיפולים מתועדים מתוך החשבוניות ================= */
+var SR3_DOCS={plate:'331-73-204',model:'VOGE SR3 250',garage:'מלווין אופנועים, הרצל 123, תל אביב',
+ services:[
+  {d:'2026-01-28',km:11987,kind:'טיפול גדול',inv:'19640',pay:'מזומן',sum:1500,
+   items:['החלפת שמן מנוע','החלפת שמן גיר','החלפת פילטר אוויר','החלפת פילטר שמן','החלפת רולים (משקולות)','החלפת משולשים','החלפת רצועה','ניקוי וגירוז סנדלי סחיבה','בדיקה כללית']},
+  {d:'2026-05-05',km:18000,kind:'טיפול קטן',inv:'20155',pay:'ביט',sum:590,
+   items:['החלפת שמן מנוע','החלפת פילטר שמן','כיוונים וחיזוקים','בדיקה כללית']},
+  {d:'2026-10-11',km:23908,kind:'טיפול גדול',inv:'21152',pay:'ויזה',sum:1290,
+   items:['החלפת שמן מנוע','החלפת שמן גיר','החלפת פילטר אוויר','החלפת פילטר שמן','החלפת רולים (משקולות)','החלפת משולשים','החלפת רצועה','ניקוי וגירוז סנדלי סחיבה','בדיקה כללית']}
+ ]};
+/* מה שהחשבונית מתעדת, ממופה לפריט בלוח הטיפולים. מה שלא כתוב בחשבונית לא מסומן. */
+var DOC_MAP={'החלפת שמן מנוע':'oil','החלפת פילטר שמן':'oil','החלפת שמן גיר':'gear','החלפת רולים (משקולות)':'rollers','החלפת משולשים':'rollers','החלפת רצועה':'cvtbelt','ניקוי וגירוז סנדלי סחיבה':'cvtclean','כיוונים וחיזוקים':'fasten'};
+function isSR3(v){return /sr3/i.test(((v&&(v.moto||''))+' '+((v&&v.model)||'')))}
+function docMsList(v){var int=svcInt(v);return SR3_DOCS.services.map(function(s){return {s:s,M:Math.round(s.km/int)*int}})}
+/* פעם אחת לכל רכב: קוראות הקילומטראז' מהחשבוניות, וסימון הפריטים שהחשבונית מתעדת */
+function docsApply(v){
+  if(!isSR3(v))return;var ch=false;
+  if(!v.docKm){v.docKm=1;
+    SR3_DOCS.services.forEach(function(s){
+      var has=(v.km||[]).some(function(r){return r.d===s.d&&+r.km===s.km});
+      if(!has){v.km=v.km||[];v.km.push({d:s.d,km:s.km});ch=true}
+    });
+  }
+  v.docTicked=v.docTicked||{};
+  docMsList(v).forEach(function(o){
+    if(v.docTicked[o.s.inv])return;
+    v.ms=v.ms||{};v.ms[o.M]=v.ms[o.M]||{};
+    o.s.items.forEach(function(t){var k=DOC_MAP[t];if(k)v.ms[o.M][k]=true});
+    v.docTicked[o.s.inv]=1;ch=true;
+  });
+  if(ch)save();
+}
+function renderDocs(v){
+  if(!isSR3(v))return '';
+  var h='',tot=0,first=SR3_DOCS.services[0],last=SR3_DOCS.services[SR3_DOCS.services.length-1];
+  SR3_DOCS.services.forEach(function(s){tot+=s.sum});
+  h+='<h2>טיפולים שבוצעו · לפי החשבוניות</h2>';
+  h+='<div class="note bl">'+esc(SR3_DOCS.model)+' · לוחית '+esc(SR3_DOCS.plate)+' · '+SR3_DOCS.services.length+' טיפולים מתועדים, סה״כ <bdi dir="ltr">₪'+tot.toLocaleString('en-US')+'</bdi>, בין '+fmtKm(first.km)+' ל-'+fmtKm(last.km)+' ק״מ. הפרטים כמו בחשבוניות של '+esc(SR3_DOCS.garage)+'.</div>';
+  SR3_DOCS.services.forEach(function(s){
+    h+='<div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">';
+    h+='<div style="background:var(--redl);padding:11px 14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px">'+esc(s.kind)+'</b><bdi dir="ltr" style="font-weight:800;font-size:16px">₪'+s.sum.toLocaleString('en-US')+'</bdi></div><div class="sub" style="margin-top:3px">'+fd(pd(s.d))+' · '+fmtKm(s.km)+' ק״מ · שולם ב'+esc(s.pay)+'</div></div>';
+    h+='<div style="padding:9px 14px 11px">';
+    s.items.forEach(function(t){h+='<div style="display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:15px;line-height:1.3"><span style="color:#1a7f37;font-weight:800">✓</span><span>'+esc(t)+'</span></div>'});
+    h+='<div class="sub" style="margin-top:8px">חשבונית מס קבלה '+esc(s.inv)+' · '+esc(SR3_DOCS.garage)+'</div></div></div>';
+  });
+  var int=svcInt(v),L=docMsList(v),lastM=0;
+  L.forEach(function(o){if(o.M>lastM)lastM=o.M});
+  var ki=kmInfo(v),NM=lastM+int;
+  if(ki.cur!=null){var guard=0;while(NM<ki.cur&&guard++<200)NM+=int}
+  var g=msGroups(v,NM),left=(ki.cur!=null)?NM-ki.cur:null;
+  var leftTxt=left==null?('מהחשבונית האחרונה: '+fmtKm(last.km)+' ק״מ ב-'+fd(pd(last.d))):(left>0?('נשארו '+(ki.est?'כ-':'')+fmtKm(left)+' ק״מ'):('עברת את היעד ב-'+fmtKm(-left)+' ק״מ'));
+  h+='<h2>הטיפול הבא</h2>';
+  h+='<div class="card" style="background:#fff0c9;padding:14px">';
+  h+='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:17px">טיפול '+fmtKm(NM)+' ק״מ</b><span class="sub" style="font-weight:700">'+leftTxt+'</span></div>';
+  h+='<div class="sub" style="margin-top:4px">לפי לוח הטיפולים: '+esc(motoSched(v).label)+'</div>';
+  h+='<div style="margin-top:8px">';
+  g.R.concat(g.D).forEach(function(it){var mm=motoMeta(it[0]);h+='<div style="display:flex;gap:8px;align-items:flex-start;padding:2px 0;font-size:15px;line-height:1.3"><span>'+(mm?mm[2]:'•')+'</span><span>'+esc(it[1])+'</span></div>'});
+  h+='</div>';
+  h+='<div class="sub" style="margin-top:8px">+ שמן ומסנן שמן: כל 5,000 ק״מ או חצי שנה. לפי החשבונית האחרונה ('+fmtKm(last.km)+' ק״מ) השמן הבא בערך ב-'+fmtKm(last.km+5000)+' ק״מ.</div>';
+  h+='<div class="sub" style="margin-top:6px">בשני הטיפולים הגדולים (12,000 ו-24,000 ק״מ) המוסך החליף גם מסנן אוויר, שמן גיר, רצועה ורולים, כל 12,000 ק״מ בערך, כלומר הטיפול הגדול הבא בסביבות 36,000 ק״מ. לוח היצרן לא כולל מסנן אוויר.</div>';
+  h+='</div>';
+  return h;
+}
+
 var curM=15000,openI={};
 function openMs(M){curM=M;openI={};show('s-svm')}
 function svmRowHtml(v,d,it,badge){
