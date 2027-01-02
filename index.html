@@ -1036,7 +1036,8 @@ function svcRows(v){
   return rows;
 }
 function svcInt(v){var x=+(v.iv0||0);if(x>0)return x;if(isMoto(v)){var m=motoSched(v);return (m&&m.int)||5000}return 15000}
-function svcMax(v){return isMoto(v)?150000:400000}
+function svcMax(v){var b=isMoto(v)?150000:400000,n=Math.round(+((v&&v.extra)||0));return n>0?b+n*svcInt(v):b}
+function svcLast(v){var L=msList(v);return L.length?L[L.length-1]:0}
 function msList(v){var i=svcInt(v),mx=svcMax(v),L=[],m=isMoto(v)?motoSched(v):null;if(m&&m.first&&m.first<i)L.push(m.first);for(var M=i;M<=mx;M+=i)L.push(M);return L}
 function dueAt(ikm,M,int){if(!ikm||M<ikm)return false;var last=Math.floor(M/ikm)*ikm;return last>M-int}
 function msGroups(v,M){
@@ -1120,7 +1121,8 @@ function renderSvc(){
     var mc=msCost(v,M),c=msCount(v,M),cl=c.done===c.total?'ok':(ki.cur!=null&&M<ki.cur-1)?'past':(nx&&nx.M===M)?'warn now':'';
     h+='<button class="ms '+cl+'" onclick="openMs('+M+')"><b>'+(isMoto(v)&&motoSched(v).first===M?fmtKm(M):(M/1000))+'</b><span>'+(isMoto(v)&&motoSched(v).first===M?'טיפול ראשון':'אלף ק"מ')+'</span><small>'+(c.done===c.total?'✓ ':'')+c.done+'/'+c.total+'</small>'+(mc?'<em>כ-'+fR(mc)+'</em>':'')+((nx&&nx.M===M&&nx.done<nx.total)?'<small class="rm">🔔 '+sdt(svcRem(v).date)+'</small>':'')+(dmap[M]?'<small style="color:#1a7f37">✓ בוצע '+sdt2(pd(dmap[M].d))+'</small>':'')+'</button>';
   });
-  h+='</div><div class="sub" style="margin:8px 2px">'+(isMoto(v)?MOTO_COST_NOTE:COST_NOTE)+'</div><div class="sub" style="margin:8px 2px">הטיפולים ממשיכים עד '+fmtKm(svcMax(v))+'. ירוק: הכל סומן. מקווקו: הקילומטראז\' כבר עבר ולא הכל סומן. צהוב: הטיפול הקרוב.</div>';
+  h+='</div><div class="sub" style="margin:8px 2px">'+(isMoto(v)?MOTO_COST_NOTE:COST_NOTE)+'</div><div class="sub" style="margin:8px 2px">הטיפולים ממשיכים עד '+fmtKm(svcLast(v))+'. ירוק: הכל סומן. מקווקו: הקילומטראז\' כבר עבר ולא הכל סומן. צהוב: הטיפול הקרוב.</div>';
+  h+='<div class="card" style="padding:12px;margin-top:10px"><b>עוד שלבים</b><div class="sub">הטבלה נגמרת בטיפול '+fmtKm(svcLast(v))+(v.extra?' ('+v.extra+' שלבים שהוספת ידנית)':'')+'. כל לחיצה מוסיפה שלב אחד נוסף, והקילומטראז\' והפריטים שלו מחושבים לבד לפי אותו מרווח ולוח הטיפולים.</div><button class="btn small" style="margin-top:10px" onclick="addSvcTile()">➕ הוספת שלב אחד · '+fmtKm(svcLast(v)+svcInt(v))+'</button></div>';
   $('s-svc').innerHTML=h;
   var e=document.querySelector('#s-svc .ms.now');if(e)setTimeout(function(){e.scrollIntoView({block:'center'})},60);
 }
@@ -1178,6 +1180,13 @@ function msCostMoto(v,M){
   if(it.indexOf('valve')>-1){lo+=150;hi+=300}
   if(it.indexOf('plug')>-1){lo+=50;hi+=120}
   return [lo,hi];
+}
+function addSvcTile(){
+  if(!S.id)return;
+  var nextM=svcLast(S)+svcInt(S);
+  S.extra=(Math.round(+S.extra)||0)+1;save();renderSvc();
+  toast('נוסף שלב: טיפול '+fmtKm(nextM)+' ק\"מ');
+  var t=document.querySelector('#s-svc .mgrid .ms:last-child');if(t)setTimeout(function(){t.scrollIntoView({block:'center'})},80);
 }
 function setSvcInt(){var x=parseInt($('si-in').value,10);if(!(x>=1000&&x<=100000)){toast('מרווח בין 1,000 ל-100,000 ק"מ');return}S.iv0=x;save();toast('נשמר: טיפול כל '+fmtKm(x)+' ק"מ');renderSvc()}
 function setMotoModel(m){S.moto=m;save();toast('הלוח הוחלף');renderSvc()}
